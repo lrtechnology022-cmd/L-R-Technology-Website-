@@ -38,7 +38,14 @@ faq("#fq",[["Do SMS credits expire?","No. Credits stay in your account for as lo
 
 /* ---------- Team ---------- */
 const ini=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
-$("#tmg").innerHTML=TEAM.map(m=>`<article class="tm rv"><div class="ph">${m.ph?`<img src="${esc(m.ph)}" alt="${esc(m.n)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;av&quot; aria-hidden=&quot;true&quot;>${esc(ini(m.n))}</div>'">`:`<div class="av" aria-hidden="true">${esc(ini(m.n))}</div>`}</div><div class="tb"><h3>${esc(m.n)}</h3><b>${esc(m.r)}</b>${m.b?`<p>${esc(m.b)}</p>`:""}<div class="sl">${m.li?`<a href="${esc(m.li)}" target="_blank" rel="noopener" aria-label="LinkedIn profile of ${esc(m.n)}">${I("share")}</a>`:""}${m.em?`<a href="mailto:${esc(m.em)}" aria-label="Email ${esc(m.n)}">${I("mail")}</a>`:""}</div></div></article>`).join("");
+{const pic=m=>m.ph?`<img src="${esc(m.ph)}" alt="${esc(m.n)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;av&quot; aria-hidden=&quot;true&quot;>${esc(ini(m.n))}</div>'">`:`<div class="av" aria-hidden="true">${esc(ini(m.n))}</div>`;
+ const LEAD=/director|founder|ceo|chair|managing|proprietor/i,leads=TEAM.filter(m=>LEAD.test(m.r||"")),rest=TEAM.filter(m=>!LEAD.test(m.r||""));
+ const lead=m=>`<article class="tml rv"><div class="tmlp"><div class="ring">${pic(m)}</div><span class="tmlb">${I("award")} Leadership</span></div>
+  <div class="tmlt"><span class="kick">${esc(m.r)}</span><h3>${esc(m.n)}</h3>${m.b?`<p>${esc(m.b)}</p>`:""}
+  <blockquote>“Sharing Your Vision”<small>L R Technology Services Pvt. Ltd.</small></blockquote>
+  <div class="tmla">${m.em?`<a class="btn b3" href="mailto:${esc(m.em)}">${I("mail")} Email ${esc(m.n.split(" ")[0])}</a>`:""}${m.li?`<a class="btn b4" href="${esc(m.li)}" target="_blank" rel="noopener">${I("share")} LinkedIn</a>`:""}<a class="btn b4" href="#contact">${I("phone")} Contact us</a></div></div></article>`;
+ const card=m=>`<article class="tm rv"><div class="ph">${pic(m)}</div><div class="tb"><h3>${esc(m.n)}</h3><b>${esc(m.r)}</b>${m.b?`<p>${esc(m.b)}</p>`:""}<div class="sl">${m.li?`<a href="${esc(m.li)}" target="_blank" rel="noopener" aria-label="LinkedIn profile of ${esc(m.n)}">${I("share")}</a>`:""}${m.em?`<a href="mailto:${esc(m.em)}" aria-label="Email ${esc(m.n)}">${I("mail")}</a>`:""}</div></div></article>`;
+ $("#tmg").innerHTML=leads.map(lead).join("")+(rest.length?`<div class="tmg2">${rest.map(card).join("")}</div>`:"")}
 
 /* ---------- Client logos marquee ---------- */
 (function(){let L=CLIENT_LOGOS.length?CLIENT_LOGOS:Array.from({length:8},()=>({n:"Your client"}));const B=L;while(L.length<8)L=L.concat(B);

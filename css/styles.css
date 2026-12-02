@@ -170,7 +170,7 @@ h2{font-size:clamp(30px,3.8vw,44px);letter-spacing:-.03em;line-height:1.12;margi
 /* Team */
 #team{background:radial-gradient(700px 320px at 85% 0,#2563eb1f,transparent),radial-gradient(520px 300px at 0 100%,#22d3ee26,transparent),var(--alt);position:relative;overflow:hidden}
 #team>.w{position:relative;z-index:1}
-#tmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+
 .tm{overflow:hidden;text-align:center;display:flex;flex-direction:column;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);transition:transform .3s,box-shadow .3s}
 .tm:hover{transform:translateY(-6px);box-shadow:var(--sh2)}
 .tm .ph{position:relative;aspect-ratio:1/1;background:linear-gradient(160deg,#1e3a8a,#06b6d4);overflow:hidden}
@@ -408,3 +408,40 @@ body.ev main>:not(#election){display:none!important}
   .stat{padding:22px 14px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
+#team{position:relative;overflow:hidden}
+#team::before,#team::after{content:"";position:absolute;width:640px;height:640px;border-radius:50%;pointer-events:none}
+#team::before{left:-260px;top:-180px;background:radial-gradient(closest-side,#2563eb26,transparent)}
+#team::after{right:-260px;bottom:-220px;background:radial-gradient(closest-side,#22c55e1f,transparent)}
+#team .w{position:relative;z-index:1}
+#tmg{display:grid;gap:26px}
+.tml{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:48px;align-items:center;width:100%;max-width:1000px;margin:0 auto;padding:40px 48px;border-radius:30px;background:linear-gradient(135deg,var(--card),var(--soft));border:1px solid var(--line);box-shadow:var(--sh2)}
+.tml::before{content:"";position:absolute;right:-90px;top:-90px;width:280px;height:280px;border-radius:50%;background:radial-gradient(closest-side,#22d3ee30,transparent)}
+.tmlp{position:relative;justify-self:center;padding-bottom:16px}
+.ring{position:relative;width:min(280px,66vw);aspect-ratio:1;border-radius:50%;padding:7px}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#2563eb,#22d3ee,#22c55e,#a3e635,#2563eb);animation:tmspin 9s linear infinite}
+.ring>img,.ring>.av{position:relative;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:6px solid var(--card)}
+.ring>.av{display:grid;place-items:center;background:linear-gradient(160deg,#1e3a8a,#06b6d4);color:#fff;font-size:72px;font-weight:800}
+@keyframes tmspin{to{transform:rotate(1turn)}}
+.tmlb{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:99px;background:linear-gradient(135deg,#4ade80,#16a34a);color:#03250f;font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 12px 24px -10px #16a34a}
+.tmlt{position:relative}
+.tmlt .kick{margin-bottom:6px}
+.tmlt h3{margin:0 0 14px;font-size:clamp(30px,3.8vw,44px);line-height:1.08;letter-spacing:-.02em}
+.tmlt p{margin:0 0 18px;color:var(--muted);line-height:1.7}
+.tmlt blockquote{margin:0 0 26px;padding:14px 20px;border-left:4px solid var(--blue);border-radius:0 16px 16px 0;background:var(--soft);font-size:20px;font-weight:700;font-style:italic}
+.tmlt blockquote small{display:block;margin-top:4px;font-size:13px;font-weight:500;font-style:normal;color:var(--muted)}
+.tmla{display:flex;flex-wrap:wrap;gap:10px}
+.tmla .btn{width:auto;margin:0;padding:11px 18px;font-size:14px}
+.tmg2{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+.tmg2 .tm{width:250px;padding:26px 20px 22px}
+.tmg2 .tm .ph{width:136px;height:136px;aspect-ratio:auto;margin:0 auto 14px;padding:5px;border-radius:50%;background:conic-gradient(from 0deg,#2563eb,#22d3ee,#22c55e,#2563eb)}
+.tmg2 .tm .ph::after{display:none}
+.tmg2 .tm .ph img,.tmg2 .tm .ph .av{border-radius:50%;border:4px solid var(--card)}
+.tmg2 .tm .ph .av{background:linear-gradient(160deg,#1e3a8a,#06b6d4);font-size:38px}
+.tmg2 .tm .tb{padding:0}
+@media(max-width:780px){
+  .tml{grid-template-columns:1fr;gap:26px;padding:30px 20px;text-align:center}
+  .tmlt .kick{justify-content:center}
+  .tmla{justify-content:center}
+  .tmlt blockquote{border-left:0;border-top:4px solid var(--blue);border-radius:0 0 16px 16px}
+}
+@media(prefers-reduced-motion:reduce){.ring::before{animation:none}}

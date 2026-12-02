@@ -12,19 +12,40 @@ Static website for L R Technology (Bulk SMS, WhatsApp Business API, IVR, website
 | `js/main.js` | Page behaviour (tabs, forms, page routing, animations) |
 | `assets/` | Logo, favicon, team photos (`assets/team/`), client logos (`assets/clients/`) |
 
-## Common updates
+## Super admin panel
 
-- **Team photo**: put the image in `assets/team/` and set `ph` for that person in `js/data.js` (e.g. `/assets/team/jayant.jpg`). Until the file exists, initials are shown.
-- **Client logo**: put the image in `assets/clients/` with the file name used in `CLIENT_LOGOS` in `js/data.js`. Until then, the client's name is shown.
-- **Job openings**: edit `VAC` in `js/data.js` (use `[]` for "no openings").
-- **Internship certificates**: add entries to `CERTS` in `js/data.js`.
+Click **LOGIN** on the website (or open `/admin/`) and sign in. From there you can add, edit, reorder and delete:
+
+- Team members (with photo upload)
+- Job openings
+- Internship certificates (used by Verify Certificate)
+- Client logos
+- Products
+- Election projects and impact figures
+
+Click **Save and publish** and the live website updates immediately. No redeploy is needed.
+
+How it works: Netlify Functions in `netlify/functions/` handle login and saving; content and uploaded images are stored in Netlify Blobs. Anything not saved from the admin panel falls back to the defaults in `js/data.js`.
+
+Settings (Netlify → Site configuration → Environment variables):
+
+| Variable | Purpose |
+| --- | --- |
+| `ADMIN_USER` | Admin username (default `admin`) |
+| `ADMIN_PASSWORD` | First-time admin password. Once changed in the admin panel, the new password is used instead. |
+| `SESSION_SECRET` | Signs login sessions. Changing it logs everyone out. |
+
+If the admin password is lost: set a new `ADMIN_PASSWORD` in Netlify, delete the `auth` entry in the `site` blob store (Netlify → Blobs), and redeploy.
 
 ## Run locally
 
 ```bash
-npx serve .
+npm install
+npx netlify-cli dev
 ```
 
 ## Deploy
 
-Hosted on Netlify. Every push to `main` redeploys the site automatically when the Netlify site is linked to this repository; otherwise deploy with `npx netlify-cli deploy --prod --dir .`.
+```bash
+npx netlify-cli deploy --prod --dir . --functions netlify/functions
+```

@@ -18,11 +18,11 @@ const PR=[["users","HRMS Payroll Software","Employee records, attendance, leave 
 /* TEAM: n=name, r=role, b=short bio, ph=photo path (put the image in assets/team/), li=LinkedIn URL, em=email.
    If a photo file is missing, the member's initials are shown instead. */
 const TEAM=[
-{n:"Debasish Panigrahi",r:"Director",b:"",ph:"/assets/team/debasish-panigrahi.jpg",li:"",em:"info@debasishpanigrahi.in"},
-{n:"Jayant",r:"Team Member",b:"",ph:"/assets/team/jayant.jpg",li:"",em:""}];
+{n:"Debasish Panigrahi",r:"Director",b:"",ph:"",li:"",em:"info@debasishpanigrahi.in"},
+{n:"Jayant",r:"Team Member",b:"",ph:"",li:"",em:""}];
 
 /* CLIENT_LOGOS: n=client name, logo=image path (put the image in assets/clients/). The name shows if the image is missing. */
-const CLIENT_LOGOS=[{n:"True Kind Foundation",logo:"/assets/clients/true-kind-foundation.jpg"},{n:"Odiani",logo:"/assets/clients/odiani.png"},{n:"CCSD",logo:"/assets/clients/ccsd.png"}];
+const CLIENT_LOGOS=[{n:"True Kind Foundation",logo:"/assets/clients/true-kind-foundation.jpg"},{n:"Odiani",logo:""},{n:"CCSD",logo:""}];
 
 /* VACANCIES: t=title, d=department, l=location, y=employment type, q=qualifications, k=skills, b=description. Leave empty [] when there are no openings. */
 const VAC=[{t:"Software Developer",d:"IT",l:"BHADRAK",y:"Full Time",q:"B.Tech / MCA / BCA or equivalent in Computer Science or IT",k:"Programming fundamentals, web technologies (HTML, CSS, JavaScript), databases and APIs",b:"Build, test and maintain software products and client projects alongside our development team."}];
@@ -49,3 +49,18 @@ const ELS=[{"title":"Election Office Support","icon":"building","ex":"Explore Of
 {"title":"LED Van Video Marketing","icon":"video","ex":"Explore LED Van Marketing","b2":"Request a Proposal","short":"Mobile LED screen vans that play your approved videos along planned routes and schedules.","desc":"Our LED Van Video Marketing service deploys mobile LED screen vans that play client-supplied, approved video content along planned routes and schedules, with trained crew and daily run reports.\n\nContent and required permissions are supplied and obtained by the client and must follow applicable laws and election-period rules.","includes":["LED Screen Van Deployment","Route and Schedule Planning","Client-Supplied Approved Video Content","Content Loading and Scheduling","Sound System and Operators","Driver and Crew Coordination","Location and Time Slot Coordination","GPS-Based Route Logs Where Supported","Daily Run Reports","Photo and Video Proof of Runs","Vehicle Maintenance and Fuel Management","Compliance Coordination Support"],"benefits":["Visible, mobile reach across your area","Planned routes and schedules","Daily run reports with proof","Trained crew and managed vehicles"],"packages":[],"photo":"","hidden":false}];
 /* Service names for the election enquiry form, in the same order as ELS. */
 const ESEL=["Election Office Support","Field Operations","Event Management","Complete Election Operations","Service Packages","Field Voter Survey","Dedicated Call Center","LED Van Video Marketing"];
+
+/* =====================================================================
+   ADMIN PANEL CONTENT
+   Anything saved in the admin panel (/admin) replaces the matching list
+   above. These converters translate between the admin forms and the lists.
+   ===================================================================== */
+const CMS={
+team:{get:()=>TEAM.map(m=>({n:m.n||"",r:m.r||"",b:m.b||"",ph:m.ph||"",li:m.li||"",em:m.em||""})),set:a=>TEAM.splice(0,TEAM.length,...a)},
+vac:{get:()=>VAC.map(v=>({...v})),set:a=>VAC.splice(0,VAC.length,...a)},
+certs:{get:()=>CERTS.map(c=>({...c})),set:a=>CERTS.splice(0,CERTS.length,...a)},
+logos:{get:()=>CLIENT_LOGOS.map(c=>({n:c.n||"",logo:c.logo||""})),set:a=>CLIENT_LOGOS.splice(0,CLIENT_LOGOS.length,...a)},
+products:{get:()=>PR.map(p=>({icon:p[0],t:p[1],d:p[2],url:p[3]||"",label:p[4]||""})),set:a=>PR.splice(0,PR.length,...a.map(p=>[p.icon||"layers",p.t,p.d,p.url||"",p.label||(p.url||"").replace(/^https?:\/\//,"").replace(/\/$/,"")]))},
+clients:{get:()=>CLIENTS.map(c=>({y:c.y||"",n:c.n||"",l:c.l||"",s:(c.s||[]).join(", "),b:c.b||"",ph:c.ph||"",demo:!!c.demo})),set:a=>CLIENTS.splice(0,CLIENTS.length,...a.map(c=>({...c,s:String(c.s||"").split(",").map(x=>x.trim()).filter(Boolean)})))},
+impact:{get:()=>IMPACT.map(k=>({v:k[0],l:k[1]})),set:a=>IMPACT.splice(0,IMPACT.length,...a.map(k=>[k.v,k.l]))}};
+function applyContent(c){if(!c)return;for(const k in CMS)if(Array.isArray(c[k]))CMS[k].set(c[k])}

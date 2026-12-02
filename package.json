@@ -1,0 +1,22 @@
+{
+  "name": "lr-technology-website",
+  "version": "1.0.0",
+  "description": "L R Technology website",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lrtechnology022-cmd/L-R-Technology-Website-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/lrtechnology022-cmd/L-R-Technology-Website-/issues"
+  },
+  "homepage": "https://github.com/lrtechnology022-cmd/L-R-Technology-Website-#readme",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "private": true
+}

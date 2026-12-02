@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Super Admin | L R Technology</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/css/styles.css">
+<script>(function(){var t=localStorage.getItem("lrt-theme");if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})();</script>
+<style>
+body{background:var(--alt);min-height:100vh}
+[hidden]{display:none!important}
+.si{display:inline-flex;width:1em;height:1em}
+.si svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Login */
+#login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(800px 420px at 85% 0,#2563eb66,transparent),radial-gradient(600px 360px at 0 100%,#06b6d440,transparent),var(--navy)}
+.lgc{width:100%;max-width:420px;background:var(--card);border-radius:26px;padding:34px 32px;box-shadow:0 40px 80px -24px #000c}
+.lgc .lg{display:block;width:170px;margin:0 auto 18px}
+.lgc h1{font-size:24px;text-align:center;margin:0 0 4px;letter-spacing:-.02em}
+.lgc>p{text-align:center;color:var(--muted);margin:0 0 22px;font-size:14.5px}
+.lgc form{box-shadow:none;border:0;padding:0;grid-template-columns:1fr;background:none}
+.pw{position:relative}.pw input{padding-right:70px}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:var(--soft);color:var(--blue);font:700 12px inherit;font-family:inherit;padding:6px 10px;border-radius:8px;cursor:pointer}
+.msg{display:none;padding:11px 14px;border-radius:12px;font-size:14px;font-weight:600}
+.msg.bad{display:block;background:#ef44441a;color:#ef4444}.msg.good{display:block;background:#10b9811a;color:var(--green)}
+.back2{display:block;text-align:center;margin-top:18px;color:var(--muted);font-size:14px}.back2:hover{color:var(--blue)}
+/* App */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff}
+.top .w{display:flex;align-items:center;gap:14px;height:64px;max-width:1300px}
+.top .brand b{font-size:18px}.top .tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#22c55e;color:#03250f;margin-left:4px}
+.top .sp{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:14px}
+.top a.vs,.top button.lo{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font:600 14px inherit;font-family:inherit;cursor:pointer}
+.top a.vs:hover,.top button.lo:hover{background:#ffffff26}
+.lay{display:grid;grid-template-columns:240px 1fr;gap:24px;max-width:1300px;margin:0 auto;padding:24px 22px 120px}
+.side{position:sticky;top:88px;align-self:start;display:grid;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:var(--sh)}
+.side button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border:0;border-radius:12px;background:none;color:var(--muted);font:600 14.5px inherit;font-family:inherit;cursor:pointer}
+.side button:hover{background:var(--soft);color:var(--text)}
+.side button.on{background:var(--blue);color:#fff}
+.side button .ct{margin-left:auto;font-size:12px;opacity:.8}
+.side hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.ph h2{font-size:28px;margin:0}.ph p{margin:4px 0 0;color:var(--muted);font-size:14.5px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tools input{width:220px;padding:10px 13px}
+.items{display:grid;gap:14px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+.ih{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;cursor:pointer}
+.ih .nm{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ih .nm small{font-weight:500;color:var(--muted);margin-left:8px}
+.ih .th{width:40px;height:40px;border-radius:10px;object-fit:cover;background:var(--soft);flex:none}
+.ib2{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;font-size:16px;flex:none}
+.ib2:hover{color:var(--blue);border-color:var(--blue)}.ib2.del:hover{color:#ef4444;border-color:#ef4444}
+.ib2:disabled{opacity:.35;cursor:default}
+.ibd{display:none;padding:4px 18px 20px;border-top:1px solid var(--line)}
+.it.open .ibd{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:18px}
+.ibd .f{grid-column:1/-1}
+.img{display:flex;gap:14px;align-items:center}
+.img img,.img .noimg{width:84px;height:84px;border-radius:14px;object-fit:cover;background:var(--soft);border:1px solid var(--line);flex:none;display:grid;place-items:center;color:var(--muted);font-size:12px}
+.img .ctl{display:grid;gap:8px;flex:1}
+.img .row2{display:flex;gap:8px;flex-wrap:wrap}
+.btn.sm2{padding:8px 14px;font-size:13.5px;border-radius:10px}
+.empty{text-align:center;padding:48px 20px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:18px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -12px 30px -18px #0a1a3b66;transform:translateY(110%);transition:transform .25s}
+.bar.on{transform:none}
+.bar .w{display:flex;align-items:center;gap:12px;height:70px;max-width:1300px;padding-right:230px}
+@media(max-width:700px){.bar .w{padding-right:22px;height:auto;padding-top:12px;padding-bottom:64px;flex-wrap:wrap}}
+.bar .w span{font-weight:700;margin-right:auto}
+.note2{font-size:13.5px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.toast{position:fixed;left:50%;top:20px;transform:translate(-50%,-220px);z-index:100;padding:12px 18px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 20px 40px -14px #000a;transition:transform .3s;background:#16a34a;color:#fff}
+.toast.on{transform:translate(-50%,0)}.toast.err{background:#ef4444}
+.card2{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--sh);max-width:520px}
+.card2 form{box-shadow:none;border:0;padding:0;background:none;grid-template-columns:1fr}
+@media(max-width:860px){.lay{grid-template-columns:1fr}.side{position:static;grid-template-columns:repeat(2,1fr)}.side hr{display:none}.it.open .ibd{grid-template-columns:1fr}.top .brand span{display:none}.tools input{width:100%}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- LOGIN -->
+<div id="login">
+<div class="lgc">
+<img class="lg" src="/assets/logo-dark.svg" alt="L R Technology, Sharing Your Vision" width="170" height="104">
+<h1>Super Admin Login</h1>
+<p>Sign in to update the L R Technology website.</p>
+<form id="lf" novalidate>
+<label>Username<input id="lu" autocomplete="username" required></label>
+<label>Password<span class="pw"><input id="lp" type="password" autocomplete="current-password" required><button type="button" id="lpt">Show</button></span></label>
+<div class="msg" id="lm"></div>
+<button class="btn b3" type="submit" id="lb" style="width:100%">Log in</button>
+</form>
+<a class="back2" href="/">← Back to website</a>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app" hidden>
+<header class="top"><div class="w">
+<a class="brand" href="/" target="_blank" rel="noopener"><img src="/assets/logo-mark.svg" alt="" width="44" height="41" style="width:44px;height:41px;padding:4px 5px;border-radius:11px;background:#fff"><span><b>L R Technology</b></span></a><span class="tag">ADMIN</span>
+<div class="sp"><span id="who" style="opacity:.8"></span><a class="vs" href="/" target="_blank" rel="noopener">View website</a><button class="lo" id="lo" type="button">Log out</button></div>
+</div></header>
+<div class="lay">
+<nav class="side" id="side" aria-label="Admin sections"></nav>
+<main id="pane"></main>
+</div>
+<div class="bar" id="bar"><div class="w"><span>You have unsaved changes</span><button class="btn b4 sm" id="disc" type="button">Discard</button><button class="btn b3 sm" id="save" type="button">Save and publish</button></div></div>
+</div>
+
+<script src="/js/data.js"></script>
+<script>
+/* ---------- Setup ---------- */
+const ICO={users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-5.6",brief:"M3 8h18v12H3zM9 8V5h6v3M3 13h18",award:"M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14L7 21l5-3 5 3-1.5-7",building:"M5 21V4h9v17M14 9h5v12M8 8h2M8 12h2M8 16h2M3 21h18",layers:"M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",clipboard:"M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4",chart:"M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-9",lock:"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",up:"M12 19V5M6 11l6-6 6 6",down:"M12 5v14M6 13l6 6 6-6",trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",plus:"M12 5v14M5 12h14",chev:"M9 6l6 6-6 6"};
+const si=n=>`<span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg></span>`;
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+const ICONS=["users","hand","brief","tick","chart","server","share","headset","pin","clipboard","layers","cpu","code","web","app","cart","msg","sms","mail","phone","globe","search","target","shield","zap","building","calendar","dash","file","book","laptop","trend","award","truck","video","camera","tool","workflow","palette","cap","user","bell","mega"];
+const DOMAINS=INTERN.map(x=>x.t);
+/* Field: [key, label, type, required, options/placeholder] */
+const SCH={
+team:{label:"Team members",icon:"users",desc:"People shown in the Our Team section.",title:m=>m.n||"New member",sub:m=>m.r,thumb:m=>m.ph,blank:{n:"",r:"",b:"",ph:"",li:"",em:""},
+ fields:[["n","Full name","text",1],["r","Role / designation","text",1],["ph","Photo","image"],["b","Short bio","area"],["li","LinkedIn profile URL","url"],["em","Email","email"]]},
+vac:{label:"Job openings",icon:"brief",desc:"Vacancies on the Career → Our Openings page. Remove all to show “no openings right now”.",title:v=>v.t||"New opening",sub:v=>[v.l,v.y].filter(Boolean).join(" · "),blank:{t:"",d:"",l:"",y:"Full Time",q:"",k:"",b:""},
+ fields:[["t","Job title","text",1],["d","Department","text"],["l","Location","text"],["y","Employment type","select",0,["Full Time","Part Time","Contract","Internship","Remote"]],["q","Qualifications","area"],["k","Skills","area"],["b","Description","area"]]},
+certs:{label:"Certificates",icon:"award",desc:"Internship certificates that can be checked on Career → Internship → Verify Certificate. Only “Valid” ones verify.",title:c=>c.no||"New certificate",sub:c=>[c.name,c.status].filter(Boolean).join(" · "),blank:{no:"",name:"",domain:DOMAINS[0],org:"L R Technology Services Pvt. Ltd.",duration:"",date:"",status:"Valid"},search:true,
+ fields:[["no","Certificate number","text",1,"e.g. LRT-INT-2026-0001"],["name","Candidate name","text",1],["domain","Internship domain","select",0,DOMAINS],["org","Organization","text"],["duration","Internship duration","text",0,"e.g. 8 weeks (1 Sep – 31 Oct 2026)"],["date","Issue date","text",0,"e.g. 5 November 2026"],["status","Status","select",0,["Valid","Revoked"]]]},
+logos:{label:"Client logos",icon:"building",desc:"Logos in the “Trusted by our clients” strip.",title:c=>c.n||"New client",thumb:c=>c.logo,blank:{n:"",logo:""},
+ fields:[["n","Client name","text",1],["logo","Logo","image"]]},
+products:{label:"Products",icon:"layers",desc:"Cards in the Products section. Without a link, the card shows “Request a demo”.",title:p=>p.t||"New product",sub:p=>p.url,blank:{icon:"layers",t:"",d:"",url:"",label:""},
+ fields:[["t","Product name","text",1],["icon","Icon","select",0,ICONS],["d","Description","area",1],["url","Website link (optional)","url"],["label","Link text (optional)","text"]]},
+clients:{label:"Election projects",icon:"clipboard",desc:"“Success and impact journey” cards on the Election page. Add only clients who have given permission.",title:c=>c.n||"New project",sub:c=>[c.y,c.l].filter(Boolean).join(" · "),thumb:c=>c.ph,blank:{y:"",n:"",l:"",s:"",b:"",ph:"",demo:false},
+ fields:[["n","Client / organization","text",1],["y","Year","text"],["l","Location","text"],["s","Services delivered (comma separated)","text",0,"e.g. Field operations, Event management"],["ph","Photo","image"],["b","Short story","area"],["demo","Mark as sample (shows a “sample layout” note)","check"]]},
+impact:{label:"Impact figures",icon:"chart",desc:"Numbers above the election project cards. Use verified figures only; the strip is hidden when empty.",title:k=>(k.v||"")+" "+(k.l||"")||"New figure",blank:{v:"",l:""},
+ fields:[["v","Value","text",1,"e.g. 120+"],["l","Label","text",1,"e.g. Field staff deployed"]]}};
+
+let TOKEN=sessionStorage.getItem("lrt-admin")||"",SAVED={},DATA={},cur="team",openIdx=new Set(),q="";
+
+/* ---------- API ---------- */
+async function api(path,opt={}){const r=await fetch("/api/admin/"+path,{...opt,headers:{"content-type":"application/json",...(TOKEN?{authorization:"Bearer "+TOKEN}:{})}});const d=await r.json().catch(()=>({}));
+if(r.status==401&&path!="login"){logout("Your session ended. Please log in again.");throw new Error(d.error||"Please log in again.")}
+if(!r.ok)throw new Error(d.error||"Something went wrong ("+r.status+").");return d}
+function toast(t,bad){const e=$("#toast");e.textContent=t;e.className="toast on"+(bad?" err":"");clearTimeout(e._t);e._t=setTimeout(()=>e.className="toast",3200)}
+
+/* ---------- Login ---------- */
+$("#lpt").onclick=()=>{const i=$("#lp"),s=i.type=="password";i.type=s?"text":"password";$("#lpt").textContent=s?"Hide":"Show"};
+$("#lf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#lm"),b=$("#lb");m.className="msg";
+if(!$("#lu").value.trim()||!$("#lp").value){m.className="msg bad";m.textContent="Enter your username and password.";return}
+b.disabled=true;b.textContent="Logging in…";
+try{const d=await api("login",{method:"POST",body:JSON.stringify({username:$("#lu").value,password:$("#lp").value})});TOKEN=d.token;sessionStorage.setItem("lrt-admin",TOKEN);$("#lp").value="";await enter(d.user)}
+catch(err){m.className="msg bad";m.textContent=err.message}finally{b.disabled=false;b.textContent="Log in"}});
+function logout(msg){TOKEN="";sessionStorage.removeItem("lrt-admin");$("#app").hidden=true;$("#login").hidden=false;if(msg){$("#lm").className="msg bad";$("#lm").textContent=msg}}
+$("#lo").onclick=()=>{if(dirty()&&!confirm("You have unsaved changes. Log out anyway?"))return;logout()};
+
+async function enter(user){
+ const c=await fetch("/api/content",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));applyContent(c);
+ for(const k in SCH){SAVED[k]=JSON.stringify(CMS[k].get());DATA[k]=JSON.parse(SAVED[k])}
+ $("#who").textContent="Signed in as "+user;$("#login").hidden=true;$("#app").hidden=false;side();render()}
+
+/* ---------- Layout ---------- */
+const dirty=k=>k?JSON.stringify(DATA[k])!==SAVED[k]:Object.keys(SCH).some(x=>JSON.stringify(DATA[x])!==SAVED[x]);
+function side(){$("#side").innerHTML=Object.entries(SCH).map(([k,s])=>`<button type="button" data-k="${k}" class="${cur==k?"on":""}">${si(s.icon)}${s.label}<span class="ct">${DATA[k].length}${dirty(k)?" •":""}</span></button>`).join("")+`<hr><button type="button" data-k="settings" class="${cur=="settings"?"on":""}">${si("lock")}Change password</button>`;
+ $("#bar").classList.toggle("on",cur!="settings"&&dirty(cur))}
+$("#side").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;if(cur!="settings"&&dirty(cur)&&!confirm("You have unsaved changes in "+SCH[cur].label+". Leave without saving?"))return;if(cur!="settings")DATA[cur]=JSON.parse(SAVED[cur]);cur=b.dataset.k;openIdx=new Set();q="";side();render();scrollTo(0,0)});
+
+function fieldHTML(f,v,i){const[k,l,t,r,o]=f,id=`f-${i}-${k}`,req=r?" required":"",ph=typeof o=="string"?` placeholder="${esc(o)}"`:"";
+ if(t=="area")return `<label class="f" for="${id}">${l}${r?" *":""}<textarea id="${id}" data-i="${i}" data-k="${k}" rows="3"${req}${ph}>${esc(v)}</textarea></label>`;
+ if(t=="select"){const opts=o.includes(v)||!v?o:[v,...o];return `<label for="${id}">${l}<select id="${id}" data-i="${i}" data-k="${k}">${opts.map(x=>`<option${x==v?" selected":""}>${esc(x)}</option>`).join("")}</select></label>`}
+ if(t=="check")return `<label class="f chk"><input type="checkbox" data-i="${i}" data-k="${k}"${v?" checked":""}> ${l}</label>`;
+ if(t=="image")return `<div class="f"><label style="margin-bottom:7px">${l}</label><div class="img">${v?`<img src="${esc(v)}" alt="" onerror="this.outerHTML=&quot;<div class=noimg>Image missing</div>&quot;">`:`<div class="noimg">No image</div>`}<div class="ctl"><div class="row2"><label class="btn b3 sm2" style="cursor:pointer;display:inline-flex">Upload image<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="${i}" data-k="${k}" hidden></label>${v?`<button type="button" class="btn b4 sm2" data-clr="${i}" data-k="${k}">Remove</button>`:""}</div><small style="color:var(--muted)">PNG, JPG or WEBP. Large images are resized automatically.</small></div></div></div>`;
+ return `<label class="${t=="url"?"f":""}" for="${id}">${l}${r?" *":""}<input id="${id}" type="${t}" data-i="${i}" data-k="${k}" value="${esc(v)}"${req}${ph}></label>`}
+
+function render(){const p=$("#pane");
+ if(cur=="settings"){p.innerHTML=`<div class="ph"><div><h2>Change password</h2><p>Use at least 10 characters. Other signed-in sessions are logged out after a change.</p></div></div><div class="card2"><form id="pwf" novalidate><label>Current password<input type="password" id="pc" autocomplete="current-password"></label><label>New password<input type="password" id="pn" autocomplete="new-password"></label><label>Confirm new password<input type="password" id="pn2" autocomplete="new-password"></label><div class="msg" id="pm"></div><button class="btn b3" type="submit">Update password</button></form></div>`;
+  $("#pwf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#pm");m.className="msg";if($("#pn").value!=$("#pn2").value){m.className="msg bad";m.textContent="The new passwords do not match.";return}
+  try{await api("password",{method:"POST",body:JSON.stringify({current:$("#pc").value,next:$("#pn").value})});logout();$("#lm").className="msg good";$("#lm").textContent="Password changed. Please log in with your new password."}catch(err){m.className="msg bad";m.textContent=err.message}});return}
+ const s=SCH[cur],list=DATA[cur];
+ const shown=list.map((it,i)=>[it,i]).filter(([it])=>!q||JSON.stringify(it).toLowerCase().includes(q.toLowerCase()));
+ p.innerHTML=`<div class="ph"><div><h2>${s.label}</h2><p>${s.desc}</p></div><div class="tools">${s.search?`<input type="search" id="q" placeholder="Search…" value="${esc(q)}">`:""}<button class="btn b3 sm" type="button" id="add">${si("plus")} Add new</button></div></div>
+ ${list.length?`<div class="items">${shown.map(([it,i])=>`<div class="it${openIdx.has(i)?" open":""}" data-row="${i}"><div class="ih" data-tog="${i}">${s.thumb?(s.thumb(it)?`<img class="th" src="${esc(s.thumb(it))}" alt="" onerror="this.style.visibility=&quot;hidden&quot;">`:`<span class="th"></span>`):""}<span class="nm">${esc(s.title(it))}${s.sub&&s.sub(it)?`<small>${esc(s.sub(it))}</small>`:""}</span><button type="button" class="ib2" data-mv="${i}" data-d="-1" aria-label="Move up"${i==0?" disabled":""}>${si("up")}</button><button type="button" class="ib2" data-mv="${i}" data-d="1" aria-label="Move down"${i==list.length-1?" disabled":""}>${si("down")}</button><button type="button" class="ib2 del" data-del="${i}" aria-label="Delete">${si("trash")}</button></div><div class="ibd">${s.fields.map(f=>fieldHTML(f,it[f[0]],i)).join("")}</div></div>`).join("")||`<div class="empty">No matches.</div>`}</div>`:`<div class="empty">Nothing here yet. Click <b>Add new</b> to create the first one.</div>`}`;
+ const qi=$("#q");if(qi){qi.oninput=()=>{q=qi.value;render();const n=$("#q");n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
+ $("#add").onclick=()=>{DATA[cur].unshift({...s.blank});openIdx=new Set([0]);q="";side();render();const f=$("#pane .it input,#pane .it textarea");f&&f.focus()};
+ side()}
+
+/* ---------- Editing ---------- */
+const pane=$("#pane");
+pane.addEventListener("input",e=>{const t=e.target;if(t.dataset.i==null||t.dataset.up!=null)return;const it=DATA[cur][+t.dataset.i];it[t.dataset.k]=t.type=="checkbox"?t.checked:t.value;
+ const row=t.closest(".it"),s=SCH[cur];if(row){row.querySelector(".nm").innerHTML=esc(s.title(it))+(s.sub&&s.sub(it)?`<small>${esc(s.sub(it))}</small>`:"")}side()});
+pane.addEventListener("change",e=>{const t=e.target;if(t.type=="checkbox"&&t.dataset.i!=null){DATA[cur][+t.dataset.i][t.dataset.k]=t.checked;side()}if(t.dataset.up!=null)upload(t)});
+pane.addEventListener("click",e=>{const mv=e.target.closest("[data-mv]"),dl=e.target.closest("[data-del]"),cl=e.target.closest("[data-clr]"),tg=e.target.closest("[data-tog]");
+ if(mv){e.stopPropagation();const i=+mv.dataset.mv,j=i+ +mv.dataset.d,a=DATA[cur];[a[i],a[j]]=[a[j],a[i]];const o=openIdx.has(i),p=openIdx.has(j);openIdx.delete(i);openIdx.delete(j);if(o)openIdx.add(j);if(p)openIdx.add(i);render();return}
+ if(dl){e.stopPropagation();const i=+dl.dataset.del;if(!confirm("Delete “"+SCH[cur].title(DATA[cur][i])+"”? It is removed from the website when you save."))return;DATA[cur].splice(i,1);openIdx=new Set();render();return}
+ if(cl){DATA[cur][+cl.dataset.clr][cl.dataset.k]="";render();return}
+ if(tg&&!e.target.closest("button")){const i=+tg.dataset.tog;openIdx.has(i)?openIdx.delete(i):openIdx.add(i);tg.parentElement.classList.toggle("open")}});
+
+async function upload(inp){const f=inp.files[0];if(!f)return;const i=+inp.dataset.i,k=inp.dataset.k;
+ if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){toast("Please choose a PNG, JPG, WEBP or GIF image.",1);return}
+ toast("Uploading image…");
+ try{let blob=f,type=f.type;
+  if(f.type!="image/gif"){const img=await createImageBitmap(f),max=1000,sc=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   blob=await new Promise(r=>c.toBlob(r,"image/webp",.88));type="image/webp";if(!blob||blob.type!="image/webp"){blob=await new Promise(r=>c.toBlob(r,"image/png"));type="image/png"}}
+  const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
+  const d=await api("upload",{method:"POST",body:JSON.stringify({name:f.name,type,data:b64})});DATA[cur][i][k]=d.url;render();toast("Image uploaded. Click “Save and publish” to put it on the website.")}
+ catch(err){toast(err.message,1)}}
+
+/* ---------- Save ---------- */
+$("#disc").onclick=()=>{if(!confirm("Discard your unsaved changes?"))return;DATA[cur]=JSON.parse(SAVED[cur]);openIdx=new Set();render()};
+$("#save").onclick=async()=>{const s=SCH[cur],list=DATA[cur];
+ for(let i=0;i<list.length;i++)for(const f of s.fields)if(f[3]&&!String(list[i][f[0]]??"").trim()){openIdx.add(i);q="";render();toast("Please fill in “"+f[1]+"” for item "+(i+1)+".",1);return}
+ if(cur=="certs"){const seen=new Set();for(const c of list){const n=c.no.trim().toUpperCase();if(seen.has(n)){toast("Certificate number "+c.no+" is used twice.",1);return}seen.add(n)}}
+ const b=$("#save");b.disabled=true;b.textContent="Saving…";
+ try{await api("content",{method:"PUT",body:JSON.stringify({key:cur,items:list})});SAVED[cur]=JSON.stringify(list);side();render();toast("Saved. The website is updated.")}
+ catch(err){toast(err.message,1)}finally{b.disabled=false;b.textContent="Save and publish"}};
+addEventListener("beforeunload",e=>{if(TOKEN&&dirty()){e.preventDefault();e.returnValue=""}});
+
+/* ---------- Resume session ---------- */
+if(TOKEN)api("me").then(d=>enter(d.user)).catch(()=>{});
+</script>
+</body>
+</html>

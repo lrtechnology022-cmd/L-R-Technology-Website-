@@ -54,3 +54,24 @@ export function checkPassword(pw, stored) {
   const b = Buffer.from(hash, "hex");
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+
+// ---------- Applications (internship candidates, job applicants) ----------
+export const appsStore = () => getStore({ name: "apps", consistency: "strong" });
+
+export const APP_FIELDS = {
+  internship: ["name", "email", "phone", "college", "course", "domain", "resume", "intro"],
+  job: ["name", "email", "phone", "pos", "resume", "msg"],
+};
+
+export const APP_STATUSES = {
+  internship: ["New", "Shortlisted", "Interview", "Selected", "Ongoing", "Completed", "Rejected"],
+  job: ["New", "Shortlisted", "Interview", "Offered", "Hired", "Rejected"],
+};
+
+export function cleanApp(type, data) {
+  const out = {};
+  for (const k of APP_FIELDS[type]) out[k] = String(data?.[k] ?? "").trim().slice(0, k === "intro" || k === "msg" ? 3000 : 300);
+  return out;
+}
+
+export const newAppId = (type) => `${type}/${Date.now().toString(36)}-${crypto.randomBytes(4).toString("hex")}`;

@@ -1,7 +1,8 @@
 // Super admin API: login, session check, save content, upload images, change password.
 import crypto from "node:crypto";
 import {
-  siteStore, mediaStore, json, safeEqual, signSession, readSession, hashPassword, checkPassword,
+  siteStore, mediaStore, appsStore, json, safeEqual, signSession, readSession, hashPassword, checkPassword,
+  APP_FIELDS, APP_STATUSES, cleanApp, newAppId,
 } from "../lib/auth.mjs";
 
 export const config = { path: "/api/admin/*" };
@@ -88,5 +89,62 @@ export default async (req, context) => {
     return json({ ok: true });
   }
 
+  if (action === "apps") return handleApps(req);
+
   return json({ error: "Not found." }, 404);
 };
+
+// Internship candidates and job applicants.
+async function handleApps(req) {
+  const store = appsStore();
+  const url = new URL(req.url);
+
+  if (req.method === "GET") {
+    const type = url.searchParams.get("type");
+    if (!APP_FIELDS[type]) return json({ error: "Unknown list." }, 400);
+    const { blobs } = await store.list({ prefix: type + "/" });
+    const items = (await Promise.all(blobs.map((b) => store.get(b.key, { type: "json" })))).filter(Boolean);
+    items.sort((a, b) => (a.created < b.created ? 1 : -1));
+    return json({ items });
+  }
+
+  const body = await req.json().catch(() => ({}));
+
+  if (req.method === "POST") {
+    const { type, data, status = "New", notes = "" } = body;
+    if (!APP_FIELDS[type]) return json({ error: "Unknown list." }, 400);
+    const clean = cleanApp(type, data);
+    if (!clean.name) return json({ error: "Please enter the candidate's name." }, 400);
+    const id = newAppId(type);
+    const item = {
+      id, type, created: new Date().toISOString(), source: "Added by admin",
+      status: APP_STATUSES[type].includes(status) ? status : "New", notes: String(notes).slice(0, 5000), data: clean,
+    };
+    await store.setJSON(id, item);
+    return json({ item });
+  }
+
+  const id = String(body.id || "");
+  if (!/^(internship|job)\/[a-z0-9-]+$/.test(id)) return json({ error: "Invalid candidate." }, 400);
+  const item = await store.get(id, { type: "json" });
+  if (!item) return json({ error: "This candidate no longer exists." }, 404);
+
+  if (req.method === "PATCH") {
+    if (body.status !== undefined) {
+      if (!APP_STATUSES[item.type].includes(body.status)) return json({ error: "Invalid status." }, 400);
+      item.status = body.status;
+    }
+    if (body.notes !== undefined) item.notes = String(body.notes).slice(0, 5000);
+    if (body.data) item.data = cleanApp(item.type, body.data);
+    item.updated = new Date().toISOString();
+    await store.setJSON(id, item);
+    return json({ item });
+  }
+
+  if (req.method === "DELETE") {
+    await store.delete(id);
+    return json({ ok: true });
+  }
+
+  return json({ error: "Not found." }, 404);
+}

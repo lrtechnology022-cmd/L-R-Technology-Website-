@@ -172,6 +172,8 @@ const SP=["about","services","products","team","contact"];
 function spy(){const links=document.querySelectorAll("nav#nv a:not(.el):not(.al)");if(document.body.classList.contains("ev")||document.body.classList.contains("cv")){links.forEach(a=>a.classList.remove("act"));return}
 let c="";SP.forEach(id=>{const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<160)c="#"+id});links.forEach(a=>a.classList.toggle("act",a.getAttribute("href")==c))}
 addEventListener("hashchange",route);route();onScroll();
+/* QR codes on certificates open /?cert=NUMBER#verify: fill in the number and check it automatically. */
+(function(){const n=new URLSearchParams(location.search).get("cert");if(!n)return;$("#vcn").value=n;if(location.hash!="#verify")location.hash="#verify";setTimeout(()=>{$("#vcf").requestSubmit();$("#vres").scrollIntoView({block:"center"})},400)})();
 
 /* ---------- Reveal on scroll ---------- */
 (function(){const els=document.querySelectorAll(".rv");if(RM||!("IntersectionObserver" in window)){els.forEach(e=>e.classList.add("in"));return}

@@ -63,4 +63,6 @@ logos:{get:()=>CLIENT_LOGOS.map(c=>({n:c.n||"",logo:c.logo||""})),set:a=>CLIENT_
 products:{get:()=>PR.map(p=>({icon:p[0],t:p[1],d:p[2],url:p[3]||"",label:p[4]||""})),set:a=>PR.splice(0,PR.length,...a.map(p=>[p.icon||"layers",p.t,p.d,p.url||"",p.label||(p.url||"").replace(/^https?:\/\//,"").replace(/\/$/,"")]))},
 clients:{get:()=>CLIENTS.map(c=>({y:c.y||"",n:c.n||"",l:c.l||"",s:(c.s||[]).join(", "),b:c.b||"",ph:c.ph||"",demo:!!c.demo})),set:a=>CLIENTS.splice(0,CLIENTS.length,...a.map(c=>({...c,s:String(c.s||"").split(",").map(x=>x.trim()).filter(Boolean)})))},
 impact:{get:()=>IMPACT.map(k=>({v:k[0],l:k[1]})),set:a=>IMPACT.splice(0,IMPACT.length,...a.map(k=>[k.v,k.l]))}};
-function applyContent(c){if(!c)return;for(const k in CMS)if(Array.isArray(c[k]))CMS[k].set(c[k])}
+/* Certificate signature settings (set in admin → Certificate signature). */
+const CERT_SETTINGS={sigImg:"",sigName:"",sigTitle:"Director"};
+function applyContent(c){if(!c)return;for(const k in CMS)if(Array.isArray(c[k]))CMS[k].set(c[k]);if(c.settings&&typeof c.settings=="object")Object.assign(CERT_SETTINGS,c.settings)}

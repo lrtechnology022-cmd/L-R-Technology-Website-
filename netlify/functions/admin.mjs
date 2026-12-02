@@ -61,9 +61,15 @@ export default async (req, context) => {
 
   if (req.method === "PUT" && action === "content") {
     const { key, items } = await req.json().catch(() => ({}));
-    if (!KEYS.includes(key) || !Array.isArray(items)) return json({ error: "Invalid content." }, 400);
+    let value = items;
+    if (key === "settings") {
+      if (!items || typeof items !== "object" || Array.isArray(items)) return json({ error: "Invalid settings." }, 400);
+      const img = String(items.sigImg || "");
+      if (img && !/^\/api\/media\/[a-z0-9-]+$/.test(img)) return json({ error: "Invalid signature image." }, 400);
+      value = { sigImg: img, sigName: String(items.sigName || "").slice(0, 80), sigTitle: String(items.sigTitle || "").slice(0, 80) };
+    } else if (!KEYS.includes(key) || !Array.isArray(items)) return json({ error: "Invalid content." }, 400);
     const content = (await store.get("content", { type: "json" })) || {};
-    content[key] = items;
+    content[key] = value;
     content.updated = new Date().toISOString();
     await store.setJSON("content", content);
     return json({ ok: true, updated: content.updated });

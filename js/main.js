@@ -42,8 +42,22 @@ $("#tmg").innerHTML=TEAM.map(m=>`<article class="tm rv"><div class="ph">${m.ph?`
 
 /* ---------- Client logos marquee ---------- */
 (function(){let L=CLIENT_LOGOS.length?CLIENT_LOGOS:Array.from({length:8},()=>({n:"Your client"}));const B=L;while(L.length<8)L=L.concat(B);
-const it=L.map(c=>`<div class="mi">${c.logo?`<img src="${esc(c.logo)}" alt="${esc(c.n)}" onerror="this.nextElementSibling.hidden=false;this.remove()"><span hidden>${esc(c.n)}</span>`:`${I("building")}<span>${esc(c.n)}</span>`}</div>`).join("");
-$("#mqt").innerHTML=it+it})();
+const it=L.map(c=>`<div class="mi${c.logo?" lgc":""}" title="${esc(c.n)}">${c.logo?`<img src="${esc(c.logo)}" alt="${esc(c.n)}" onerror="this.nextElementSibling.hidden=false;this.remove()"><span hidden>${esc(c.n)}</span>`:`${I("building")}<span>${esc(c.n)}</span>`}</div>`).join("");
+$("#mqt").innerHTML=it+it;
+/* Many uploaded logos have wide empty margins, which makes the logo look tiny. Crop them away (once per image). */
+const cache={};
+function trim(src){return cache[src]||(cache[src]=new Promise(res=>{const im=new Image();im.onload=()=>{try{
+ const sc=Math.min(1,600/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc)),cv=document.createElement("canvas");cv.width=w;cv.height=h;
+ const x=cv.getContext("2d");x.drawImage(im,0,0,w,h);const px=x.getImageData(0,0,w,h).data,bg=[px[0],px[1],px[2],px[3]];
+ let a=w,b=h,c=-1,d=-1;for(let y=0;y<h;y++)for(let X=0;X<w;X++){const k=(y*w+X)*4,al=px[k+3];
+  const diff=bg[3]<20?al:(al<20?0:Math.abs(px[k]-bg[0])+Math.abs(px[k+1]-bg[1])+Math.abs(px[k+2]-bg[2]));
+  if(diff>48){if(X<a)a=X;if(X>c)c=X;if(y<b)b=y;if(y>d)d=y}}
+ if(c<0||(c-a+1)*(d-b+1)>w*h*.85)return res(src);
+ const p=Math.round(Math.max(c-a,d-b)*.04),sx=Math.max(0,a-p),sy=Math.max(0,b-p),sw=Math.min(w,c+p+1)-sx,sh=Math.min(h,d+p+1)-sy,o=document.createElement("canvas");
+ const s2=Math.min(3,1/sc);o.width=Math.round(sw*s2);o.height=Math.round(sh*s2);const ox=o.getContext("2d");
+ if(bg[3]>=20){ox.fillStyle="#fff";ox.fillRect(0,0,o.width,o.height)}
+ ox.drawImage(im,sx/sc,sy/sc,sw/sc,sh/sc,0,0,o.width,o.height);res(o.toDataURL("image/png"))}catch(e){res(src)}};im.onerror=()=>res(src);im.src=src}))}
+document.querySelectorAll("#mqt .lgc img").forEach(img=>{const s=img.getAttribute("src");if(s&&s.startsWith("/"))trim(s).then(u=>{if(u!=s)img.src=u})})})();
 
 /* ---------- Icons from data-i attributes ---------- */
 document.querySelectorAll("[data-i]").forEach(el=>{const v=el.dataset.i;if(v.includes(":"))el.innerHTML=v.split("|").map(x=>{const[a,b]=x.split(":");return `<span>${I(a)}${b}</span>`}).join("");else el.innerHTML=I(v)});
@@ -54,6 +68,22 @@ let fi=0;const fd=$("#feed");
 function add(){const f=F[fi++%F.length];fd.insertAdjacentHTML("beforeend",`<div class="row">${I(f[0])}<div>${f[1]}<small>${f[3]}</small></div><u>${f[2]}</u></div>`);if(fd.children.length>5)fd.firstElementChild.remove()}
 for(let k=0;k<5;k++)add();
 if(!RM)setInterval(()=>{if(!document.hidden)add()},2400);
+
+/* ---------- Election operations dashboard (sample, animated like the home console) ---------- */
+(function(){const box=$("#eops");if(!box)return;
+ const EF=[["users","Field team A checked in","Done","Ward 12 · 24 staff"],["truck","Polling material dispatched","In transit","Zone 3 · Vehicle 07"],["calendarcheck","Rally venue set up","Ready","Event · Stage and sound"],["clipboard","Daily field report submitted","Received","Field team B"],["headset","Helpdesk call resolved","Closed","Office team"],["pin","Booth survey completed","Updated","Block 5 · 18 booths"],["mega","Door-to-door campaign started","Active","Ward 7 · 40 volunteers"],["chart","Coverage report synced","Synced","Operations dashboard"]];
+ const fd=box.querySelector(".efeed"),ks=box.querySelectorAll(".mkk b"),rows=box.querySelectorAll(".mkr"),bars=box.querySelectorAll(".mkc i");
+ let n=0,staff=1248,rep=86,ev=14;
+ const r=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function push(){const f=EF[n++%EF.length];fd.insertAdjacentHTML("beforeend",`<div class="row">${I(f[0])}<div>${f[1]}<small>${f[3]}</small></div><u>${f[2]}</u></div>`);while(fd.children.length>3)fd.firstElementChild.remove()}
+ function tick(){
+  staff=Math.round(cl(staff+r(-6,14),1180,1390));rep=Math.round(cl(rep+r(-1,2),78,99));if(Math.random()<.25)ev=Math.round(cl(ev+r(-1,2),10,22));
+  ks[0].textContent=staff.toLocaleString("en-IN");ks[1].textContent=rep+"%";ks[2].textContent=ev;
+  rows.forEach(x=>{const e=x.querySelector("em"),b=x.querySelector("b"),v=Math.round(cl(parseFloat(e.style.getPropertyValue("--w"))+r(-8,8),30,96));e.style.setProperty("--w",v+"%");b.textContent=v+"%"});
+  bars.forEach((x,i)=>{if(i<bars.length-1)x.style.height=bars[i+1].style.height;else x.style.height=Math.round(r(35,95))+"%"});
+  push()}
+ for(let k=0;k<3;k++)push();
+ if(!RM)setInterval(()=>{if(!document.hidden&&box.offsetParent)tick()},2400)})();
 
 /* ---------- Header, menu, back to top ---------- */
 const nv=$("#nv"),mb=$("#mb"),hdr=$("#hdr"),tb=$("#top-btn");

@@ -92,6 +92,31 @@ body{background:var(--alt);min-height:100vh}
 .card2{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--sh);max-width:520px}
 .card2 form{box-shadow:none;border:0;padding:0;background:none;grid-template-columns:1fr}
 @media(max-width:860px){.lay{grid-template-columns:1fr}.side{position:static;grid-template-columns:repeat(2,1fr)}.side hr{display:none}.it.open .ibd{grid-template-columns:1fr}.top .brand span{display:none}.tools input{width:100%}}
+.pstat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.pstat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.pstat b{display:block;font-size:22px}
+.pstat small{color:var(--muted);font-size:12.5px}
+.ptw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.ptbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+.ptbl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:11px 12px;border-bottom:1px solid var(--line)}
+.ptbl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.ptbl tr:last-child td{border-bottom:0}
+.ptbl small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.ptbl .r{text-align:right}
+.mono{font-family:ui-monospace,Consolas,monospace}
+.st-Paid{background:#16a34a22;color:#16a34a}
+.st-Created{background:#64748b22;color:#64748b}
+.st-Failed{background:#ef444422;color:#ef4444}
+.st-test{background:#f59e0b22;color:#d97706}
+.pgw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.pgw form{display:grid;gap:14px;background:none;border:0;padding:0;box-shadow:none;grid-template-columns:1fr}
+.pgon{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.pgon small{display:block;font-size:12.5px}
+.pgh h3{margin:0 0 10px}
+.pgh ol{margin:0 0 12px;padding-left:20px;display:grid;gap:6px;color:var(--muted)}
+.pgh p{color:var(--muted);font-size:14px}
+.pgh code{font-size:12.5px;background:var(--soft);padding:2px 6px;border-radius:6px;word-break:break-all}
+@media(max-width:900px){.pgw,.pstat{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -129,7 +154,7 @@ body{background:var(--alt);min-height:100vh}
 <script src="/js/data.js"></script>
 <script>
 /* ---------- Setup ---------- */
-const ICO={users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-5.6",brief:"M3 8h18v12H3zM9 8V5h6v3M3 13h18",award:"M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14L7 21l5-3 5 3-1.5-7",building:"M5 21V4h9v17M14 9h5v12M8 8h2M8 12h2M8 16h2M3 21h18",layers:"M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",clipboard:"M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4",chart:"M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-9",lock:"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",up:"M12 19V5M6 11l6-6 6 6",down:"M12 5v14M6 13l6 6 6-6",trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",plus:"M12 5v14M5 12h14",chev:"M9 6l6 6-6 6"};
+const ICO={card:"M3 6h18v12H3zM3 10h18M7 15h4",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-5.6",brief:"M3 8h18v12H3zM9 8V5h6v3M3 13h18",award:"M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14L7 21l5-3 5 3-1.5-7",building:"M5 21V4h9v17M14 9h5v12M8 8h2M8 12h2M8 16h2M3 21h18",layers:"M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",clipboard:"M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4",chart:"M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-9",lock:"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",up:"M12 19V5M6 11l6-6 6 6",down:"M12 5v14M6 13l6 6 6-6",trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",plus:"M12 5v14M5 12h14",chev:"M9 6l6 6-6 6"};
 const si=n=>`<span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[n]}"/></svg></span>`;
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -188,7 +213,7 @@ async function enter(user){
 
 /* ---------- Layout ---------- */
 const dirty=k=>k?JSON.stringify(DATA[k])!==SAVED[k]:Object.keys(SCH).some(x=>JSON.stringify(DATA[x])!==SAVED[x]);
-function side(){$("#side").innerHTML=`<div class="sg">Applications</div>`+Object.entries(APPS).map(([k,a])=>{const n=AP[k]?AP[k].filter(x=>x.status=="New").length:0;return `<button type="button" data-k="${k}" class="${cur==k?"on":""}">${si(a.icon)}${a.label}<span class="ct">${AP[k]?AP[k].length:"…"}${n?` <b class="nw">${n} new</b>`:""}</span></button>`}).join("")+`<hr><div class="sg">Website content</div>`+Object.entries(SCH).map(([k,s])=>`<button type="button" data-k="${k}" class="${cur==k?"on":""}">${si(s.icon)}${s.label}<span class="ct">${DATA[k].length}${dirty(k)?" •":""}</span></button>`).join("")+`<button type="button" data-k="certset" class="${cur=="certset"?"on":""}">${si("award")}Certificate signature</button><hr><button type="button" data-k="settings" class="${cur=="settings"?"on":""}">${si("lock")}Change password</button>`;
+function side(){$("#side").innerHTML=`<div class="sg">Applications</div>`+Object.entries(APPS).map(([k,a])=>{const n=AP[k]?AP[k].filter(x=>x.status=="New").length:0;return `<button type="button" data-k="${k}" class="${cur==k?"on":""}">${si(a.icon)}${a.label}<span class="ct">${AP[k]?AP[k].length:"…"}${n?` <b class="nw">${n} new</b>`:""}</span></button>`}).join("")+`<hr><div class="sg">Website content</div>`+Object.entries(SCH).map(([k,s])=>`<button type="button" data-k="${k}" class="${cur==k?"on":""}">${si(s.icon)}${s.label}<span class="ct">${DATA[k].length}${dirty(k)?" •":""}</span></button>`).join("")+`<button type="button" data-k="certset" class="${cur=="certset"?"on":""}">${si("award")}Certificate signature</button><hr><div class="sg">Payments</div><button type="button" data-k="payments" class="${cur=="payments"?"on":""}">${si("card")}Payments received<span class="ct">${PAYS?PAYS.filter(x=>x.status=="Paid").length:""}</span></button><button type="button" data-k="paygw" class="${cur=="paygw"?"on":""}">${si("lock")}Payment gateway</button><hr><button type="button" data-k="settings" class="${cur=="settings"?"on":""}">${si("lock")}Change password</button>`;
  $("#bar").classList.toggle("on",!!SCH[cur]&&dirty(cur))}
 $("#side").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;if(SCH[cur]){if(dirty(cur)&&!confirm("You have unsaved changes in "+SCH[cur].label+". Leave without saving?"))return;DATA[cur]=JSON.parse(SAVED[cur])}cur=b.dataset.k;openIdx=new Set();q="";aq="";afl="All";aopen=null;adding=false;side();render();scrollTo(0,0)});
 
@@ -203,6 +228,8 @@ function fieldHTML(f,v,i){const[k,l,t,r,o]=f,id=`f-${i}-${k}`,req=r?" required":
 function render(){const p=$("#pane");
  if(APPS[cur]){renderApps();side();return}
  if(cur=="certset"){SIG=null;renderSig();side();return}
+ if(cur=="payments"){renderPayments();side();return}
+ if(cur=="paygw"){renderPayGw();side();return}
  if(cur=="settings"){p.innerHTML=`<div class="ph"><div><h2>Change password</h2><p>Use at least 10 characters. Other signed-in sessions are logged out after a change.</p></div></div><div class="card2"><form id="pwf" novalidate><label>Current password<input type="password" id="pc" autocomplete="current-password"></label><label>New password<input type="password" id="pn" autocomplete="new-password"></label><label>Confirm new password<input type="password" id="pn2" autocomplete="new-password"></label><div class="msg" id="pm"></div><button class="btn b3" type="submit">Update password</button></form></div>`;
   $("#pwf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#pm");m.className="msg";if($("#pn").value!=$("#pn2").value){m.className="msg bad";m.textContent="The new passwords do not match.";return}
   try{await api("password",{method:"POST",body:JSON.stringify({current:$("#pc").value,next:$("#pn").value})});logout();$("#lm").className="msg good";$("#lm").textContent="Password changed. Please log in with your new password."}catch(err){m.className="msg bad";m.textContent=err.message}});return}
@@ -340,6 +367,48 @@ async function uploadSig(file){if(!file)return;toast("Processing signature…");
  try{const blob=await cleanSignature(file);const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)});
   const d=await api("upload",{method:"POST",body:JSON.stringify({name:"signature.png",type:"image/png",data:b64})});SIG.sigImg=d.url;renderSig();toast("Signature ready. Click “Save signature” to use it on certificates.")}
  catch(err){toast(err.message,1)}}
+
+/* ---------- Payments (Razorpay) ---------- */
+let PAYS=null,PAYQ="",PAYF="All";
+const rupee=p=>"₹"+(Number(p||0)/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const PST={Paid:"Paid",Created:"Not completed",Failed:"Failed"};
+async function renderPayments(){const p=$("#pane");
+ p.innerHTML=`<div class="ph"><div><h2>Payments received</h2><p>Payments made with “Pay Now” on the website. A payment is marked <b>Paid</b> only after Razorpay confirms it.</p></div><div class="tools"><input type="search" id="pq" placeholder="Search name, mobile, purpose…" value="${esc(PAYQ)}"><button class="btn b4 sm2" type="button" id="prf">Refresh</button><button class="btn b3 sm" type="button" id="pcsv">Export CSV</button></div></div><div id="plist"><div class="empty">Loading payments…</div></div>`;
+ $("#pq").oninput=e=>{PAYQ=e.target.value;drawPays()};$("#prf").onclick=()=>{PAYS=null;renderPayments()};$("#pcsv").onclick=payCSV;
+ if(!PAYS){try{PAYS=(await api("payments")).items||[]}catch(err){$("#plist").innerHTML=`<div class="msg bad">${esc(err.message)}</div>`;return}}
+ drawPays()}
+function drawPays(){const L=$("#plist");if(!L)return;const all=PAYS||[];
+ const paid=all.filter(x=>x.status=="Paid"&&x.mode!="test"),tot=paid.reduce((s,x)=>s+(x.amount||0),0);
+ const shown=all.filter(x=>(PAYF=="All"||x.status==PAYF)&&(!PAYQ||JSON.stringify([x.name,x.phone,x.email,x.purpose,x.paymentId,x.receipt]).toLowerCase().includes(PAYQ.toLowerCase())));
+ L.innerHTML=`<div class="pstat"><div><b>${rupee(tot)}</b><small>Collected (live payments)</small></div><div><b>${paid.length}</b><small>Successful payments</small></div><div><b>${all.filter(x=>x.status!="Paid").length}</b><small>Not completed or failed</small></div></div>
+ <div class="chips2">${["All","Paid","Created","Failed"].map(s=>`<button type="button" data-pf="${s}" class="${PAYF==s?"on":""}">${s=="All"?"All":PST[s]} (${s=="All"?all.length:all.filter(x=>x.status==s).length})</button>`).join("")}</div>
+ ${shown.length?`<div class="ptw"><table class="ptbl"><thead><tr><th>Date</th><th>Customer</th><th>Purpose</th><th class="r">Amount</th><th>Status</th><th>Reference</th></tr></thead><tbody>${shown.map(x=>`<tr><td>${esc(fmtDate(x.paidAt||x.created))}</td><td><b>${esc(x.name)}</b><small>${esc(x.phone)}${x.email?" · "+esc(x.email):""}</small></td><td>${esc(x.purpose)}</td><td class="r"><b>${rupee(x.amount)}</b></td><td><span class="st st-${esc(x.status)}">${PST[x.status]||esc(x.status)}</span>${x.mode=="test"?` <span class="st st-test">Test</span>`:""}${x.method?`<small>${esc(x.method)}</small>`:""}</td><td><small class="mono">${esc(x.paymentId||"")}</small><small class="mono">${esc(x.receipt||"")}</small></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">${all.length?"No payments match.":"No payments yet. When customers pay with “Pay Now” on the website, they appear here."}</div>`}`;
+ L.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>{PAYF=b.dataset.pf;drawPays()})}
+function payCSV(){const rows=[["Date","Status","Mode","Name","Mobile","Email","Purpose","Amount (INR)","Method","Payment ID","Receipt","Order ID"]];
+ (PAYS||[]).forEach(x=>rows.push([fmtDate(x.paidAt||x.created),PST[x.status]||x.status,x.mode||"",x.name,x.phone,x.email||"",x.purpose,(x.amount/100).toFixed(2),x.method||"",x.paymentId||"",x.receipt||"",x.id]));
+ const cell=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const csv="﻿"+rows.map(r=>r.map(cell).join(",")).join("\r\n"),u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),l=document.createElement("a");
+ l.href=u;l.download="payments-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+async function renderPayGw(){const p=$("#pane");p.innerHTML=`<div class="ph"><div><h2>Payment gateway</h2><p>Connect Razorpay to accept payments with “Pay Now” on the website.</p></div></div><div class="empty">Loading…</div>`;
+ let c;try{c=await api("payment")}catch(err){p.querySelector(".empty").outerHTML=`<div class="msg bad">${esc(err.message)}</div>`;return}
+ const badge=m=>m=="live"?`<span class="st st-Paid">Live mode</span>`:m=="test"?`<span class="st st-test">Test mode</span>`:`<span class="st st-Created">Not connected</span>`;
+ p.innerHTML=`<div class="ph"><div><h2>Payment gateway</h2><p>Connect Razorpay to accept payments with “Pay Now” on the website.</p></div><div class="tools">${badge(c.mode)}</div></div>
+ <div class="pgw"><div class="card2" style="max-width:none"><form id="pgf" novalidate>
+  <label class="chk pgon"><input type="checkbox" id="pgen"${c.enabled?" checked":""}> <span><b>Accept online payments on the website</b><small>When this is off, the Pay Now window tells customers to contact you instead.</small></span></label>
+  <label>Razorpay Key ID<input id="pgk" value="${esc(c.keyId)}" placeholder="rzp_live_XXXXXXXXXXXXXX" autocomplete="off" spellcheck="false"></label>
+  <label>Razorpay Key Secret<input id="pgs" type="password" placeholder="${c.hasSecret?"Saved and hidden. Leave empty to keep it.":"Paste the Key Secret"}" autocomplete="new-password" spellcheck="false"><small style="color:var(--muted);font-weight:500">Stored encrypted on the server. It is never shown again or sent to visitors.</small></label>
+  <label>Business name on the payment window<input id="pgn" value="${esc(c.name)}"></label>
+  <div class="row2" style="gap:14px"><label style="flex:1">Minimum amount (₹)<input id="pgmin" type="number" min="1" value="${esc(c.min)}"></label><label style="flex:1">Maximum amount (₹)<input id="pgmax" type="number" min="1" value="${esc(c.max)}"></label></div>
+  <div class="msg" id="pgm"></div>
+  <div class="row2"><button class="btn b3" type="submit">Save and check keys</button><a class="btn b4 sm2" href="/#pay" target="_blank" rel="noopener" style="display:inline-flex;align-items:center">Open Pay Now on website</a></div>
+ </form></div>
+ <div class="card2 pgh" style="max-width:none"><h3>How to get your keys</h3><ol><li>Log in to the <b>Razorpay Dashboard</b>.</li><li>Go to <b>Account &amp; Settings → API Keys</b> and click <b>Generate Key</b>.</li><li>Copy the <b>Key ID</b> and <b>Key Secret</b> and paste them here.</li><li>Turn on <b>Accept online payments</b> and save. We check the keys with Razorpay before saving.</li></ol>
+ <p><b>Tip:</b> try it first with <b>Test mode</b> keys (they start with <code>rzp_test_</code>). Test payments are marked “Test” and don’t move real money. When it works, switch to your <b>Live mode</b> keys (<code>rzp_live_</code>).</p>
+ <p><b>Share a payment link:</b> send customers <code>${esc(location.origin)}/#pay</code>. You can prefill the amount and purpose, for example <code>${esc(location.origin)}/?amount=5000&amp;for=Invoice%20123#pay</code></p></div></div>`;
+ $("#pgf").onsubmit=async e=>{e.preventDefault();const m=$("#pgm"),btn=e.target.querySelector("button[type=submit]");m.className="msg";btn.disabled=true;btn.textContent="Checking with Razorpay…";
+  try{const r=await api("payment",{method:"PUT",body:JSON.stringify({enabled:$("#pgen").checked,keyId:$("#pgk").value.trim(),secret:$("#pgs").value.trim(),name:$("#pgn").value,min:+$("#pgmin").value,max:+$("#pgmax").value})});
+   m.className="msg good";m.textContent=$("#pgen").checked?`Saved. Pay Now is on${r.mode=="test"?" in TEST mode (no real money)":r.mode=="live"?" in LIVE mode":""}.`:"Saved. Online payments are off.";toast("Payment settings saved.");setTimeout(renderPayGw,1400)}
+  catch(err){m.className="msg bad";m.textContent=err.message}finally{btn.disabled=false;btn.textContent="Save and check keys"}}}
 
 /* ---------- Save ---------- */
 $("#disc").onclick=()=>{if(!confirm("Discard your unsaved changes?"))return;DATA[cur]=JSON.parse(SAVED[cur]);openIdx=new Set();render()};

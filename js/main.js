@@ -220,19 +220,52 @@ function formDialog(form,small,headFn,opts={}){const d=document.createElement("d
   const pt=e.target.closest("[data-pt]");if(pt&&ps)ps.value=pt.dataset.pt;
   const a=e.target.closest('a[href="#iform"],a[href="#pform"]');if(a){e.preventDefault();DLG[a.getAttribute("href")]()}})}
 
+/* ---------- Pay Now (Razorpay) ---------- */
+{const f=document.createElement("form");f.id="payf";f.noValidate=true;document.body.appendChild(f);
+ f.innerHTML=[["name","Full name","text",1],["phone","Mobile number","tel",1],["email","Email address (for the receipt)","email",0],["amount","Amount (₹)","number",1]].map(fld).join("")+fld(["purpose","Payment for (invoice number, service or plan)","text",1,1])+HP+
+  cons("I confirm these details are correct and agree to pay L R Technology Services Pvt. Ltd. this amount.")+
+  `<div class="f cta"><button class="btn b1" type="submit">${I("lock")} Pay securely</button></div><div class="ok"></div><p class="f paynote">${I("shield")} Payments are processed securely by Razorpay. UPI, cards, net banking and wallets are accepted. We never see your card or bank details.</p>`;
+ const amt=f.querySelector("[name=amount]");amt.min="1";amt.step="0.01";amt.inputMode="decimal";
+ let CFG=null;const cfg=async()=>CFG||(CFG=await fetch("/api/pay/config").then(r=>r.json()).catch(()=>({enabled:false})));
+ const fmt=v=>"₹"+Number(v).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const openPay=formDialog(f,"Secure online payment",()=>{const v=+amt.value;return ["Pay L R Technology",`<div class="jm"><span>${I("shield")} Secured by Razorpay</span>${v>0?`<span>${fmt(v)}</span>`:""}</div>`]});
+ amt.addEventListener("input",()=>{const s=f.closest("dialog").querySelector(".jdmeta .jm");if(s){const v=+amt.value;s.innerHTML=`<span>${I("shield")} Secured by Razorpay</span>${v>0?`<span>${fmt(v)}</span>`:""}`}});
+ const msg=(t,good)=>{const m=f.querySelector(".ok");m.style.display="block";m.style.color=good?"":"#ef4444";m.style.background=good?"":"#ef44441a";m.innerHTML=t};
+ const loadRzp=()=>window.Razorpay?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://checkout.razorpay.com/v1/checkout.js";s.onload=res;s.onerror=()=>rej(new Error("Could not load the payment window. Check your internet connection and try again."));document.head.appendChild(s)});
+ const show=async()=>{const p=new URLSearchParams(location.search);if(p.get("amount")&&!amt.value)amt.value=p.get("amount");const pf=f.querySelector("[name=purpose]");if(p.get("for")&&!pf.value)pf.value=p.get("for");
+  openPay();const c=await cfg();const btn=f.querySelector("[type=submit]");
+  if(!c.enabled){btn.disabled=true;msg(`Online payment is not available right now. Please contact us on <a href="tel:+919439498790">+91 94394 98790</a> or <a href="#contact">send us a message</a>.`)}
+  else{btn.disabled=false;f.querySelector(".ok").style.display="none";amt.min=c.min;amt.max=c.max;if(c.mode=="test")msg("Test mode: no real money will be charged.",true)}};
+ DLG["#pay"]=show;f.closest("dialog").addEventListener("close",()=>{if(location.hash=="#pay")history.replaceState(null,"",location.pathname+location.search)});
+ document.addEventListener("click",e=>{const a=e.target.closest('a[href="#pay"]');if(a&&location.hash=="#pay"){e.preventDefault();show()}});
+ f.addEventListener("submit",async e=>{e.preventDefault();const c=await cfg(),btn=f.querySelector("[type=submit]");if(!c.enabled)return;
+  const d=Object.fromEntries([...f.querySelectorAll("[name]")].map(x=>[x.name,x.type=="checkbox"?x.checked:x.value.trim()]));
+  const bad=[...f.querySelectorAll("[required]")].find(x=>!(x.type=="checkbox"?x.checked:x.value.trim()));if(bad){msg("Please complete: "+esc(bad.dataset.l)+".");bad.focus();return}
+  const v=Number(d.amount);if(!(v>=c.min&&v<=c.max)){msg(`Please enter an amount between ${fmt(c.min)} and ${fmt(c.max)}.`);amt.focus();return}
+  btn.disabled=true;const label=btn.innerHTML;btn.textContent="Opening secure payment…";
+  try{await loadRzp();
+   const r=await fetch("/api/pay/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:d.name,phone:d.phone,email:d.email,amount:v,purpose:d.purpose,hp:d.hp})});const o=await r.json();if(!r.ok)throw new Error(o.error||"Could not start the payment.");
+   let failText="";await new Promise((res)=>{const rz=new Razorpay({key:o.keyId,order_id:o.orderId,amount:o.amount,currency:o.currency,name:o.name,description:d.purpose.slice(0,250),image:location.origin+"/assets/logo-mark.svg",prefill:{name:d.name,contact:d.phone,email:d.email},notes:{purpose:d.purpose.slice(0,250)},theme:{color:"#2563eb"},
+     handler:async resp=>{openPay();msg("Confirming your payment…",true);try{const vr=await fetch("/api/pay/verify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({order_id:resp.razorpay_order_id,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature})});const vd=await vr.json();if(!vr.ok)throw new Error(vd.error);
+       f.querySelectorAll("label,.cta").forEach(x=>x.hidden=true);msg(`<b style="font-size:17px">Payment successful. Thank you!</b><br>Amount: <b>${fmt(vd.amount/100)}</b><br>For: ${esc(vd.purpose)}<br>Payment reference: <b>${esc(vd.paymentId)}</b><br>Receipt number: <b>${esc(vd.receipt)}</b><br><small>Please keep the payment reference for your records.</small>`,true)}
+      catch(err){msg(esc(err.message||"We could not confirm this payment. If money was deducted, please contact us with your payment reference: "+resp.razorpay_payment_id))}res()},
+     modal:{ondismiss:()=>{openPay();fetch("/api/pay/failed",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({order_id:o.orderId,reason:"Closed by customer"})});msg(failText?"Payment failed: "+esc(failText)+". You can try again.":"Payment was not completed. You can try again.");res()}}});
+    rz.on("payment.failed",x=>{failText=x.error&&x.error.description||""});
+    document.querySelectorAll("dialog.jdlg[open]").forEach(dl=>dl.close());rz.open()})}
+  catch(err){msg(esc(err.message))}finally{btn.disabled=false;btn.innerHTML=label}})}
 /* ---------- Routing: Election and Career are their own pages ---------- */
 const PG={"#openings":"openings","#vform":"openings","#internship":"internship","#apply":"apply","#iform":"apply","#idom":"apply","#verify":"verify","#partner":"partner","#pform":"partner"};
 const EVH=["#election","#ef","#esg","#eproc","#etechs","#ewhy"];
 function route(){const h=location.hash,ev=EVH.includes(h),cv=h=="#career"||h in PG;
 document.body.classList.toggle("ev",ev);document.body.classList.toggle("cv",cv);
-document.querySelectorAll("nav a.el").forEach(a=>a.classList.toggle("act",a.getAttribute("href")=="#election"?ev:cv));
+document.querySelectorAll("nav a.el").forEach(a=>a.classList.toggle("act",a.getAttribute("href")=="#election"?ev:a.getAttribute("href")=="#career"?cv:false));
 document.querySelectorAll(".pn").forEach(p=>p.hidden=PG[h]!=p.id);
 const IP=["internship","apply","verify"].includes(PG[h]);$("#career").classList.toggle("ip",IP);
 document.querySelectorAll(".oc[data-t]").forEach(c=>c.classList.toggle("on",(IP?"internship":PG[h])==c.dataset.t));
 document.title=ev?"Election Management & Operations | L R Technology":cv?(PG[h]=="verify"?"Verify Certificate | L R Technology":"Career: Openings, Internship and Partnership | L R Technology"):"L R Technology Services Pvt. Ltd. | Bulk SMS, WhatsApp API, IVR, Websites, Apps & SEO";
 const bl={"openings":"Our Openings","internship":"Internship","apply":'<a href="#internship">Internship</a> › Apply for Internship',"verify":'<a href="#internship">Internship</a> › Verify Certificate',"partner":"Become a Partner"}[PG[h]];
 $("#bcl").innerHTML=bl?'<a href="#career">Career</a> › '+bl:"Career";
-requestAnimationFrame(()=>{const t=h.length>1&&h!="#election"&&h!="#career"?document.getElementById(h.slice(1)):null;if(t)t.scrollIntoView();else scrollTo(0,0);spy();document.querySelectorAll("dialog.jdlg[open]").forEach(d=>d.close());if(window.DLG&&DLG[h])setTimeout(DLG[h],120)})}
+requestAnimationFrame(()=>{const t=h.length>1&&h!="#election"&&h!="#career"?document.getElementById(h.slice(1)):null;if(t)t.scrollIntoView();else if(h!="#pay")scrollTo(0,0);spy();document.querySelectorAll("dialog.jdlg[open]").forEach(d=>d.close());if(window.DLG&&DLG[h])setTimeout(DLG[h],120)})}
 const SP=["about","services","products","team","contact"];
 function spy(){const links=document.querySelectorAll("nav#nv a:not(.el):not(.al)");if(document.body.classList.contains("ev")||document.body.classList.contains("cv")){links.forEach(a=>a.classList.remove("act"));return}
 let c="";SP.forEach(id=>{const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<160)c="#"+id});links.forEach(a=>a.classList.toggle("act",a.getAttribute("href")==c))}

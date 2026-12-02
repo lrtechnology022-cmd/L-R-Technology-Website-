@@ -75,3 +75,30 @@ export function cleanApp(type, data) {
 }
 
 export const newAppId = (type) => `${type}/${Date.now().toString(36)}-${crypto.randomBytes(4).toString("hex")}`;
+
+// ---------- Online payments (Razorpay) ----------
+export const payStore = () => getStore({ name: "payments", consistency: "strong" });
+
+// The gateway secret is stored encrypted with a key derived from SESSION_SECRET.
+const encKey = () => crypto.createHash("sha256").update("lrt-pay:" + secret()).digest();
+export function sealSecret(plain) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv("aes-256-gcm", encKey(), iv);
+  const data = Buffer.concat([c.update(String(plain), "utf8"), c.final()]);
+  return [iv, c.getAuthTag(), data].map((b) => b.toString("base64url")).join(".");
+}
+export function openSecret(sealed) {
+  try {
+    const [iv, tag, data] = String(sealed || "").split(".").map((s) => Buffer.from(s, "base64url"));
+    const d = crypto.createDecipheriv("aes-256-gcm", encKey(), iv);
+    d.setAuthTag(tag);
+    return Buffer.concat([d.update(data), d.final()]).toString("utf8");
+  } catch {
+    return "";
+  }
+}
+export const PAY_DEFAULTS = { enabled: false, keyId: "", secret: "", name: "L R Technology Services Pvt. Ltd.", min: 1, max: 500000 };
+export async function getPayConfig() {
+  return { ...PAY_DEFAULTS, ...((await siteStore().get("payment", { type: "json" })) || {}) };
+}
+export const payMode = (keyId) => (/^rzp_live_/.test(keyId) ? "live" : /^rzp_test_/.test(keyId) ? "test" : "");

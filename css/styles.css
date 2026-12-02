@@ -498,3 +498,11 @@ html.nos{overflow:hidden}
 .pgo .i{transition:transform .2s}
 #iform,#pform{scroll-margin-top:calc(var(--hh) + 20px)}
 .jobs>.jsteps{width:100%;box-sizing:border-box}
+nav#nv a.el.pay{border-color:#f59e0b}
+nav#nv a.el.pay:hover{background:#f59e0b;color:#2a1700}
+.paynote{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:12.5px;color:var(--muted)}
+.paynote .i{flex:none;color:var(--green);font-size:16px;margin-top:1px}
+#payf .ok a{color:var(--blue);font-weight:700}
+nav#nv a{white-space:nowrap}
+@media(min-width:961px) and (max-width:1320px){nav#nv a{padding:8px 7px;font-size:13.5px}nav#nv a.el,nav#nv a.al{margin-left:5px;padding:6px 10px}}
+@media(min-width:961px) and (max-width:1080px){nav#nv a{padding:8px 6px;font-size:13px}nav#nv a.el{padding:6px 9px}nav#nv a.al{font-size:0;gap:0;padding:8px 10px}nav#nv a.al .i{font-size:16px}}

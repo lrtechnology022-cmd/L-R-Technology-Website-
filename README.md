@@ -49,3 +49,10 @@ npx netlify-cli dev
 ```bash
 npx netlify-cli deploy --prod --dir . --functions netlify/functions
 ```
+
+## Online payments (Pay Now)
+
+- Website: the **Pay Now** button (header and footer, or the link `/#pay`) opens a secure payment form. Customers enter their name, mobile, amount and what the payment is for, then pay through Razorpay Checkout (UPI, cards, net banking, wallets). A payment link can prefill fields: `/?amount=5000&for=Invoice%20123#pay`.
+- Admin → **Payment gateway**: paste the Razorpay Key ID and Key Secret, set minimum/maximum amounts and turn payments on. Keys are checked with Razorpay before saving; the secret is stored encrypted (AES-256-GCM, key derived from `SESSION_SECRET`) and is never returned to the browser.
+- Admin → **Payments received**: every payment with status (Paid, Not completed, Failed), test/live mode, reference IDs and CSV export. A payment is marked Paid only after the Razorpay signature is verified on the server.
+- Functions: `netlify/functions/pay.mjs` (`/api/pay/config`, `/api/pay/order`, `/api/pay/verify`, `/api/pay/failed`); records are kept in the `payments` Netlify Blobs store.

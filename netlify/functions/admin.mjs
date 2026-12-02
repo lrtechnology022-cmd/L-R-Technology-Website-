@@ -2,7 +2,7 @@
 import crypto from "node:crypto";
 import {
   siteStore, mediaStore, appsStore, json, safeEqual, signSession, readSession, hashPassword, checkPassword,
-  APP_FIELDS, APP_STATUSES, cleanApp, newAppId,
+  APP_FIELDS, APP_STATUSES, cleanApp, newAppId, payStore, getPayConfig, sealSecret, openSecret, payMode, PAY_DEFAULTS,
 } from "../lib/auth.mjs";
 
 export const config = { path: "/api/admin/*" };
@@ -105,6 +105,43 @@ export default async (req, context) => {
   }
 
   if (action === "apps") return handleApps(req);
+
+  // ---------- Payment gateway settings (Razorpay). The secret is never sent back. ----------
+  if (action === "payment" && req.method === "GET") {
+    const c = await getPayConfig();
+    return json({ enabled: !!c.enabled, keyId: c.keyId, hasSecret: !!c.secret, name: c.name, min: c.min, max: c.max, mode: payMode(c.keyId) });
+  }
+  if (action === "payment" && req.method === "PUT") {
+    const b = await req.json().catch(() => ({}));
+    const cur = await getPayConfig();
+    const keyId = String(b.keyId ?? cur.keyId).trim();
+    const newSecret = String(b.secret || "").trim();
+    if (keyId && !/^rzp_(test|live)_[A-Za-z0-9]{6,40}$/.test(keyId)) return json({ error: "The Key ID should look like rzp_live_XXXXXXXX or rzp_test_XXXXXXXX." }, 400);
+    if (newSecret && !/^[A-Za-z0-9]{10,64}$/.test(newSecret)) return json({ error: "The Key Secret does not look right. Copy it again from the Razorpay dashboard." }, 400);
+    const secretPlain = newSecret || openSecret(cur.secret);
+    const min = Math.max(1, Number(b.min) || 1), max = Math.max(min, Number(b.max) || 500000);
+    const enabled = !!b.enabled;
+    if (enabled && (!keyId || !secretPlain)) return json({ error: "Add both the Key ID and the Key Secret before turning payments on." }, 400);
+    if (keyId && secretPlain && (newSecret || keyId !== cur.keyId)) {
+      const r = await fetch("https://api.razorpay.com/v1/orders?count=1", {
+        headers: { authorization: "Basic " + Buffer.from(keyId + ":" + secretPlain).toString("base64") },
+      }).catch(() => null);
+      if (!r) return json({ error: "Could not reach Razorpay to check the keys. Please try again." }, 502);
+      if (r.status === 401) return json({ error: "Razorpay rejected these keys. Check that the Key ID and Key Secret belong together." }, 400);
+    }
+    await store.setJSON("payment", {
+      enabled, keyId, secret: secretPlain ? sealSecret(secretPlain) : "",
+      name: String(b.name || cur.name).trim().slice(0, 80) || PAY_DEFAULTS.name, min, max, updated: new Date().toISOString(),
+    });
+    return json({ ok: true, mode: payMode(keyId) });
+  }
+  if (action === "payments" && req.method === "GET") {
+    const ps = payStore();
+    const { blobs } = await ps.list();
+    const items = (await Promise.all(blobs.slice(-1000).map((b) => ps.get(b.key, { type: "json" })))).filter(Boolean);
+    items.sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    return json({ items: items.slice(0, 500) });
+  }
 
   return json({ error: "Not found." }, 404);
 };

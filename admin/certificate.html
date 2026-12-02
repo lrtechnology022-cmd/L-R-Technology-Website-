@@ -146,7 +146,7 @@ function render(c,draft){
   <div class="rib">OF INTERNSHIP COMPLETION</div>
   <div class="pre">This is proudly presented to</div>
   <div class="nm">${esc(c.name)}</div>
-  <p class="txt">for successfully completing an internship in <b>${esc(c.domain||"our internship program")}</b> at <b>${esc(c.org||"L R Technology Services Pvt. Ltd.")}</b>${dur?`, for a duration of <b>${esc(dur)}</b>.`:/.s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
+  <p class="txt">for successfully completing an internship in <b>${esc(c.domain||"our internship program")}</b> at <b>${esc(c.org||"L R Technology Services Pvt. Ltd.")}</b>${dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
   <span class="dom"><i><svg viewBox="0 0 24 24"><path d="${ICON[t.icon]}"/></svg></i>${esc(c.domain||"Internship")} Internship</span>
   <div class="ft">
    <div class="sig"><div class="ln">${sigImg?`<img src="${esc(sigImg)}" alt="Signature">`:""}</div><b>${esc(director||"Authorised Signatory")}</b>${esc(director?sigTitle:"L R Technology Services Pvt. Ltd.")}</div>

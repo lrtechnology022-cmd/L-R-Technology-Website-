@@ -428,3 +428,73 @@ body.ev main>:not(#election){display:none!important}
 .tmg2 .tm.tmL h3{font-size:19px}
 .tmg2 .tm.tmL .sl a{width:36px;height:36px}
 .tmg2 .tm.tmL:hover img{transform:none}
+.tmg2 .tm .ph img{object-position:50% 22%}
+.tmg2 .tm.tmL{display:flex;flex-direction:column}
+.tmg2 .tm.tmL .tb{flex:1;display:flex;flex-direction:column;align-items:center}
+.tmg2 .tm.tmL .sl{margin-top:auto;padding-top:10px}
+/* ---------- Careers: shared design for Openings, Internship and Partner ---------- */
+.jhead{text-align:center;max-width:720px;margin:0 auto 26px}
+.jhead .sub{margin:0 0 10px}
+.jhead .lead{margin:0 auto}
+.jsteps{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 auto 26px;padding:14px 20px;border-radius:18px;background:var(--soft);border:1px solid var(--line);max-width:760px}
+.jsteps div{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14.5px}
+.jsteps b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#22d3ee);color:#fff;font-size:14px}
+.jsteps i{width:34px;height:2px;border-radius:2px;background:var(--line)}
+.jobs{display:grid;gap:18px;max-width:900px;margin:0 auto}
+.job{position:relative;display:flex;flex-direction:column;gap:14px;padding:26px 28px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);transition:transform .25s,box-shadow .25s,border-color .25s;animation:in .45s both;overflow:hidden}
+.job::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(#2563eb,#22c55e)}
+.job:hover{transform:translateY(-3px);box-shadow:var(--sh2);border-color:#2563eb66}
+.jt{display:flex;gap:16px;align-items:center}
+.jic{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,#2563eb22,#22d3ee22);color:var(--blue);font-size:26px}
+.jt h3{margin:0 0 8px;font-size:21px;letter-spacing:-.01em}
+.jm{display:flex;flex-wrap:wrap;gap:8px}
+.jm span{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:99px;background:var(--soft);color:var(--muted);font-size:13px;font-weight:600}
+.jm .i{color:var(--blue);font-size:14px}
+.jd{margin:0;color:var(--muted);line-height:1.65}
+.jr{border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.jr summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-weight:700;font-size:14.5px;color:var(--blue)}
+.jr summary::-webkit-details-marker{display:none}
+.jr summary::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;margin-top:-4px}
+.jr[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.jr ul{margin:0;padding:0 16px 14px;list-style:none;display:grid;gap:10px}
+.jr li{color:var(--muted);font-size:14.5px;line-height:1.6}
+.jr li b{display:block;color:var(--text);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.ja{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ja .btn,.jgen .btn{width:auto;margin:0;padding:12px 20px;font-size:14.5px}
+.jnone{align-items:center;text-align:center}
+.jnone h3{margin:0}
+.jgen{display:flex;align-items:center;gap:18px;max-width:900px;margin:22px auto 0;padding:22px 26px;border-radius:22px;border:1.5px dashed var(--line);background:var(--card)}
+.jgen>div{flex:1}
+.jgen h3{margin:0 0 4px;font-size:18px}
+.jgen p{margin:0;color:var(--muted);font-size:14.5px}
+.jdlg{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--text);box-shadow:0 40px 90px -20px #000c;overflow:auto}
+.jdlg::backdrop{background:#030a1fb3;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.jdlg[open]{animation:in .3s both}
+.jdh{position:sticky;top:0;z-index:2;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:22px 26px 18px;background:linear-gradient(135deg,#1d4ed8,#0891b2);color:#fff}
+.jdh small{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.jdh h3{margin:2px 0 10px;font-size:22px}
+.jdh .jm span{background:#ffffff26;color:#fff}
+.jdh .jm .i{color:#fff}
+.jx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.jx:hover{background:#ffffff40}
+.jdlg form{border:0;box-shadow:none;border-radius:0;background:none;padding:22px 26px 26px}
+html.nos{overflow:hidden}
+@media(max-width:640px){
+  .job{padding:22px 18px 20px 22px}
+  .jt{align-items:flex-start}
+  .ja .btn{flex:1 1 100%}
+  .jsteps{flex-direction:column;align-items:flex-start;gap:10px}
+  .jsteps i{display:none}
+  .jgen{flex-direction:column;text-align:center;padding:22px 18px}
+  .jdh{padding:18px 18px 14px}
+  .jdlg form{padding:18px}
+}
+.tmg2 .tm .ph img.tall{object-fit:contain;background:#fff}
+.jobs.pcat{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));max-width:1040px}
+.job.pc{padding:20px 22px;color:inherit;text-decoration:none}
+.job.pc .jt h3{font-size:17px;margin:0 0 4px}
+.pgo{display:inline-flex;align-items:center;gap:6px;color:var(--blue);font-weight:700;font-size:13.5px}
+.job.pc:hover .pgo .i{transform:translateX(3px)}
+.pgo .i{transition:transform .2s}
+#iform,#pform{scroll-margin-top:calc(var(--hh) + 20px)}
+.jobs>.jsteps{width:100%;box-sizing:border-box}

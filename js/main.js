@@ -38,9 +38,9 @@ faq("#fq",[["Do SMS credits expire?","No. Credits stay in your account for as lo
 
 /* ---------- Team ---------- */
 const ini=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
-{const pic=m=>m.ph?`<img src="${esc(m.ph)}" alt="${esc(m.n)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;av&quot; aria-hidden=&quot;true&quot;>${esc(ini(m.n))}</div>'">`:`<div class="av" aria-hidden="true">${esc(ini(m.n))}</div>`;
+{const pic=m=>m.ph?`<img src="${esc(m.ph)}" alt="${esc(m.n)}" loading="lazy" onload="if(this.naturalHeight>this.naturalWidth*1.15)this.classList.add(&quot;tall&quot;)" onerror="this.outerHTML='<div class=&quot;av&quot; aria-hidden=&quot;true&quot;>${esc(ini(m.n))}</div>'">`:`<div class="av" aria-hidden="true">${esc(ini(m.n))}</div>`;
  const LEAD=/director|founder|ceo|chair|managing|proprietor/i,leads=TEAM.filter(m=>LEAD.test(m.r||"")),rest=TEAM.filter(m=>!LEAD.test(m.r||""));
- const card=(m,L)=>`<article class="tm rv${L?" tmL":""}"><div class="ph">${pic(m)}${L?`<span class="tmlb">${I("award")} Leadership</span>`:""}</div><div class="tb"><h3>${esc(m.n)}</h3><b>${esc(m.r)}</b>${m.b?`<p>${esc(m.b)}</p>`:""}<div class="sl">${m.li?`<a href="${esc(m.li)}" target="_blank" rel="noopener" aria-label="LinkedIn profile of ${esc(m.n)}">${I("share")}</a>`:""}${m.em?`<a href="mailto:${esc(m.em)}" aria-label="Email ${esc(m.n)}">${I("mail")}</a>`:""}</div></div></article>`;
+ const card=(m,L)=>`<article class="tm rv tmL"><div class="ph">${pic(m)}<span class="tmlb">${L?`${I("award")} Leadership`:`${I("users")} Team`}</span></div><div class="tb"><h3>${esc(m.n)}</h3><b>${esc(m.r)}</b>${m.b?`<p>${esc(m.b)}</p>`:""}<div class="sl">${m.li?`<a href="${esc(m.li)}" target="_blank" rel="noopener" aria-label="LinkedIn profile of ${esc(m.n)}">${I("share")}</a>`:""}${m.em?`<a href="mailto:${esc(m.em)}" aria-label="Email ${esc(m.n)}">${I("mail")}</a>`:""}</div></div></article>`;
  $("#tmg").innerHTML=`<div class="tmg2">${leads.map(m=>card(m,1)).join("")}${rest.map(m=>card(m)).join("")}</div>`}
 
 /* ---------- Client logos marquee ---------- */
@@ -144,14 +144,22 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-dom]");if(
 $("#iexp2").innerHTML=[["book","Learning","Structured modules and guidance from people who do this work daily."],["layers","Project work","Real assignments that build a portfolio you can show."],["chart","Skill development","Technical and professional skills, reviewed and improved week by week."],["users","Teamwork","Work alongside our team and learn how projects run end to end."],["trend","Career growth","A solid base for your next step, with mentor feedback."]].map(c=>`<div class="card"><div class="ic">${I(c[0])}</div><h3>${c[1]}</h3><p>${c[2]}</p></div>`).join("");
 
 /* ---------- Vacancies ---------- */
-$("#vac").innerHTML=VAC.length?VAC.map(v=>`<div class="card"><div class="ic">${I("brief")}</div><h3>${esc(v.t)}</h3><div class="chp" style="margin:8px 0 12px"><span>${esc(v.d)}</span><span>${esc(v.l)}</span><span>${esc(v.y)}</span></div><p><b>Qualifications:</b> ${esc(v.q)}</p><p style="margin-top:6px"><b>Skills:</b> ${esc(v.k)}</p><p style="margin-top:6px">${esc(v.b)}</p><a href="#vform" data-pos="${esc(v.t)}">Apply Now ${I("arrow")}</a></div>`).join(""):`<div class="card" style="grid-column:1/-1;text-align:center;align-items:center"><div class="ic">${I("brief")}</div><h3>There are no openings right now</h3><p>We are always glad to meet talented people. Share your resume below and we will contact you when a suitable role opens.</p></div>`;
+{const wa=(document.querySelector(".fl .wa")||{}).href||"https://wa.me/919439498790";
+ const meta=v=>`<div class="jm">${v.d?`<span>${I("layers")} ${esc(v.d)}</span>`:""}${v.l?`<span>${I("pin")} ${esc(v.l)}</span>`:""}${v.y?`<span>${I("clock")} ${esc(v.y)}</span>`:""}</div>`;
+ $("#vac").innerHTML=`<div class="jsteps"><div><b>1</b><span>Choose a role</span></div><i></i><div><b>2</b><span>Fill a 1-minute form</span></div><i></i><div><b>3</b><span>Our team contacts you</span></div></div>`+
+ (VAC.length?VAC.map((v,i)=>`<article class="job"><div class="jt"><span class="jic">${I("brief")}</span><div><h3>${esc(v.t)}</h3>${meta(v)}</div></div>
+  ${v.b?`<p class="jd">${esc(v.b)}</p>`:""}
+  ${v.q||v.k?`<details class="jr"><summary>View requirements</summary><ul>${v.q?`<li><b>Qualifications</b>${esc(v.q)}</li>`:""}${v.k?`<li><b>Skills</b>${esc(v.k)}</li>`:""}</ul></details>`:""}
+  <div class="ja"><button class="btn b1" type="button" data-apply="${i}">Apply now ${I("arrow")}</button><a class="btn b4" href="${wa}?text=${encodeURIComponent(`Hello L R Technology, I would like to apply for the ${v.t} position${v.l?` (${v.l})`:""}.`)}" target="_blank" rel="noopener">${I("msg")} Apply on WhatsApp</a></div></article>`).join("")
+ :`<article class="job jnone"><span class="jic">${I("brief")}</span><h3>There are no openings right now</h3><p class="jd">We are always glad to meet talented people. Send a general application and we will contact you when a suitable role opens.</p></article>`);
+ window.__vacMeta=meta}
 $("#vfm").innerHTML=[["name","Full name","text",1],["email","Email address","email",1],["phone","Mobile number","tel",1],["pos","Position",VAC.map(v=>esc(v.t)).concat("General application (future opportunities)")],["resume","Resume link (Google Drive, Dropbox or LinkedIn)","url",0,1],["msg","Short introduction","area",0,1]].map(fld).join("")+HP+cons("I agree to L R Technology using these details to review my application and contact me.")+submitRow("Submit Application");
 wireApply("#vfm","job");
-document.addEventListener("click",e=>{const a=e.target.closest("[data-pos]");if(a)$("#vfm [name=pos]").value=a.dataset.pos});
+
 
 /* ---------- Partners ---------- */
 const PT=[["hand","Business Partner"],["cpu","Technology Partner"],["target","Digital Marketing Partner"],["building","Corporate Partner"],["cap","Educational Institution Partner"],["clipboard","Project Implementation Partner"],["check","Election Management Partner"],["users","Recruitment & HR Partner"],["share","Channel Partner"],["layers","Strategic Partner"]];
-$("#pcat").innerHTML=PT.map(c=>`<a class="card" href="#pform" data-pt="${c[1]}" style="flex-direction:row;align-items:center;gap:16px;padding:20px"><div class="ic" style="margin:0;width:46px;height:46px;font-size:22px">${I(c[0])}</div><h3 style="margin:0;font-size:16px">${c[1]}</h3></a>`).join("");
+$("#pcat").innerHTML=PT.map(c=>`<a class="job pc" href="#pform" data-pt="${c[1]}"><div class="jt"><span class="jic">${I(c[0])}</span><div><h3>${c[1]}</h3><span class="pgo">Send inquiry ${I("arrow")}</span></div></div></a>`).join("");
 $("#pfm").innerHTML=[["name","Full name","text",1],["org","Company / organization","text",1],["email","Email address","email",1],["phone","Mobile number","tel",1],["type","Partnership type",PT.map(c=>c[1])],["loc","Location","text",1],["web","Website (optional)","url",0,1],["msg","Message / proposal","area",1,1]].map(fld).join("")+cons("I agree to L R Technology contacting me about this partnership inquiry.")+submitRow("Submit Partnership Inquiry");
 wire("#pfm",f=>"Partnership inquiry: "+f.querySelector("[name=type]").value);
 document.addEventListener("click",e=>{const a=e.target.closest("[data-pt]");if(a)$("#pfm [name=type]").value=a.dataset.pt});
@@ -188,6 +196,30 @@ $("#ejr").innerHTML=CLIENTS.map(c=>`<div class="jc"><div class="jp">${c.ph?`<img
 $("#efm").innerHTML=[["name","Full name","text",1],["org","Organization / company name","text",1],["desg","Designation","text"],["email","Email address","email",1],["phone","Mobile number","tel",1],["state","State","text"],["district","District","text"],["service","Required service",ESEL.concat("Customized Project Requirements")],["desc","Project description","area",1,1],["dur","Expected project duration","text"],["staff","Approximate manpower requirement","text"],["extra","Additional requirements","area",0,1]].map(fld).join("")+cons("I agree to be contacted about this enquiry and to the handling of my details for this purpose.")+submitRow("Submit Enquiry");
 wire("#efm",f=>"Election management enquiry: "+f.querySelector("[name=service]").value);
 
+/* ---------- One pop-up form design for Openings, Internship and Partner ---------- */
+window.DLG={};
+function formDialog(form,small,headFn,opts={}){const d=document.createElement("dialog");d.className="jdlg";
+ d.innerHTML=`<div class="jdh"><div><small>${small}</small><h3></h3><div class="jdmeta"></div></div><button type="button" class="jx" aria-label="Close">&times;</button></div>`;
+ document.body.appendChild(d);d.appendChild(form);
+ const head=()=>{const [t,m]=headFn();d.querySelector("h3").textContent=t;d.querySelector(".jdmeta").innerHTML=m||""};
+ if(opts.sel){const s=form.querySelector(opts.sel);s&&s.addEventListener("change",head)}
+ const close=()=>d.close?d.close():d.removeAttribute("open");
+ d.querySelector(".jx").onclick=close;d.addEventListener("click",e=>{if(e.target==d)close()});
+ d.addEventListener("close",()=>document.documentElement.classList.remove("nos"));
+ return ()=>{head();const ok=form.querySelector(".ok");if(ok)ok.style.display="none";if(!d.open){d.showModal?d.showModal():d.setAttribute("open","")}document.documentElement.classList.add("nos");setTimeout(()=>{const n=form.querySelector("[name=name]");n&&n.focus()},60)}}
+{const GEN="General application (future opportunities)",vs=$("#vfm [name=pos]");
+ const openJob=formDialog($("#vfm"),"You are applying for",()=>{const v=VAC.find(x=>x.t==vs.value);return v?[v.t,window.__vacMeta(v)]:["General application",`<div class="jm"><span>${I("users")} Future opportunities</span></div>`]},{sel:"[name=pos]"});
+ const is=$("#ifm [name=domain]");
+ const openIntern=formDialog($("#ifm"),"Internship application",()=>[is&&is.value?is.value+" internship":"Internship",`<div class="jm"><span>${I("cap")} Real projects</span><span>${I("award")} Certificate on completion</span></div>`],{sel:"[name=domain]"});
+ const ps=$("#pfm [name=type]");
+ const openPartner=formDialog($("#pfm"),"Partnership inquiry",()=>[ps&&ps.value?ps.value:"Become a Partner",`<div class="jm"><span>${I("hand")} Let’s grow together</span></div>`],{sel:"[name=type]"});
+ DLG["#vform"]=()=>{vs.value=GEN;openJob()};DLG["#iform"]=openIntern;DLG["#pform"]=openPartner;
+ document.addEventListener("click",e=>{
+  const ap=e.target.closest("[data-apply]");if(ap){e.preventDefault();const v=VAC[+ap.dataset.apply];vs.value=v?v.t:GEN;openJob();return}
+  const dm=e.target.closest("[data-dom]");if(dm&&is)is.value=dm.dataset.dom;
+  const pt=e.target.closest("[data-pt]");if(pt&&ps)ps.value=pt.dataset.pt;
+  const a=e.target.closest('a[href="#iform"],a[href="#pform"]');if(a){e.preventDefault();DLG[a.getAttribute("href")]()}})}
+
 /* ---------- Routing: Election and Career are their own pages ---------- */
 const PG={"#openings":"openings","#vform":"openings","#internship":"internship","#apply":"apply","#iform":"apply","#idom":"apply","#verify":"verify","#partner":"partner","#pform":"partner"};
 const EVH=["#election","#ef","#esg","#eproc","#etechs","#ewhy"];
@@ -200,7 +232,7 @@ document.querySelectorAll(".oc[data-t]").forEach(c=>c.classList.toggle("on",(IP?
 document.title=ev?"Election Management & Operations | L R Technology":cv?(PG[h]=="verify"?"Verify Certificate | L R Technology":"Career: Openings, Internship and Partnership | L R Technology"):"L R Technology Services Pvt. Ltd. | Bulk SMS, WhatsApp API, IVR, Websites, Apps & SEO";
 const bl={"openings":"Our Openings","internship":"Internship","apply":'<a href="#internship">Internship</a> › Apply for Internship',"verify":'<a href="#internship">Internship</a> › Verify Certificate',"partner":"Become a Partner"}[PG[h]];
 $("#bcl").innerHTML=bl?'<a href="#career">Career</a> › '+bl:"Career";
-requestAnimationFrame(()=>{const t=h.length>1&&h!="#election"&&h!="#career"?document.getElementById(h.slice(1)):null;if(t)t.scrollIntoView();else scrollTo(0,0);spy()})}
+requestAnimationFrame(()=>{const t=h.length>1&&h!="#election"&&h!="#career"?document.getElementById(h.slice(1)):null;if(t)t.scrollIntoView();else scrollTo(0,0);spy();document.querySelectorAll("dialog.jdlg[open]").forEach(d=>d.close());if(window.DLG&&DLG[h])setTimeout(DLG[h],120)})}
 const SP=["about","services","products","team","contact"];
 function spy(){const links=document.querySelectorAll("nav#nv a:not(.el):not(.al)");if(document.body.classList.contains("ev")||document.body.classList.contains("cv")){links.forEach(a=>a.classList.remove("act"));return}
 let c="";SP.forEach(id=>{const e=document.getElementById(id);if(e&&e.getBoundingClientRect().top<160)c="#"+id});links.forEach(a=>a.classList.toggle("act",a.getAttribute("href")==c))}

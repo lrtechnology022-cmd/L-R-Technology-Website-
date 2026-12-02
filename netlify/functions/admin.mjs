@@ -68,6 +68,15 @@ export default async (req, context) => {
       if (img && !/^\/api\/media\/[a-z0-9-]+$/.test(img)) return json({ error: "Invalid signature image." }, 400);
       value = { sigImg: img, sigName: String(items.sigName || "").slice(0, 80), sigTitle: String(items.sigTitle || "").slice(0, 80) };
     } else if (!KEYS.includes(key) || !Array.isArray(items)) return json({ error: "Invalid content." }, 400);
+    if (key === "certs") {
+      const seen = new Set();
+      for (const c of items) {
+        const no = String(c?.no || "").trim().toUpperCase();
+        if (!no) return json({ error: "Every certificate needs a number." }, 400);
+        if (seen.has(no)) return json({ error: `Certificate number ${no} is used twice.` }, 400);
+        seen.add(no);
+      }
+    }
     const content = (await store.get("content", { type: "json" })) || {};
     content[key] = value;
     content.updated = new Date().toISOString();

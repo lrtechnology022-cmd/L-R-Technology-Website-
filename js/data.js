@@ -18,20 +18,14 @@ const PR=[["users","HRMS Payroll Software","Employee records, attendance, leave 
 /* TEAM: n=name, r=role, b=short bio, ph=photo path (put the image in assets/team/), li=LinkedIn URL, em=email.
    If a photo file is missing, the member's initials are shown instead. */
 const TEAM=[
-{n:"Debasish Panigrahi",r:"Director",b:"",ph:"/assets/team/debasish-panigrahi.jpg",li:"https://linkedIn.com",em:"info@debasishpanigrahi.in"},
-{n:"Jayant",r:"Designation",b:"Short bio of this team member.",ph:"/assets/team/jayant.jpg",li:"",em:""},
-{n:"Demo Member 2",r:"Designation",b:"Short bio of this team member.",ph:"",li:"",em:""},
-{n:"Demo Member 3",r:"Designation",b:"Short bio of this team member.",ph:"",li:"",em:""},
-{n:"Demo Member 4",r:"Designation",b:"Short bio of this team member.",ph:"",li:"",em:""},
-{n:"Demo Member 5",r:"Designation",b:"Short bio of this team member.",ph:"",li:"",em:""},
-{n:"Demo Member 6",r:"Designation",b:"Short bio of this team member.",ph:"",li:"",em:""},
-{n:"Demo Member 7",r:"Designation",b:"Short bio of this team member.",ph:"",li:"",em:""}];
+{n:"Debasish Panigrahi",r:"Director",b:"",ph:"/assets/team/debasish-panigrahi.jpg",li:"",em:"info@debasishpanigrahi.in"},
+{n:"Jayant",r:"Team Member",b:"",ph:"/assets/team/jayant.jpg",li:"",em:""}];
 
 /* CLIENT_LOGOS: n=client name, logo=image path (put the image in assets/clients/). The name shows if the image is missing. */
-const CLIENT_LOGOS=[{n:"True Kind Foundation",logo:"/assets/clients/true-kind-foundation.png"},{n:"Odiani",logo:"/assets/clients/odiani.png"},{n:"CCSD",logo:"/assets/clients/ccsd.png"}];
+const CLIENT_LOGOS=[{n:"True Kind Foundation",logo:"/assets/clients/true-kind-foundation.jpg"},{n:"Odiani",logo:"/assets/clients/odiani.png"},{n:"CCSD",logo:"/assets/clients/ccsd.png"}];
 
 /* VACANCIES: t=title, d=department, l=location, y=employment type, q=qualifications, k=skills, b=description. Leave empty [] when there are no openings. */
-const VAC=[{t:"Software Developer",d:"IT",l:"BHADRAK",y:"Full Tiem",q:"Demo",k:"Demo",b:"Demo dbvuigikjbvjd kdbiugdj cdhugv jdvcuydgcu"}];
+const VAC=[{t:"Software Developer",d:"IT",l:"BHADRAK",y:"Full Time",q:"B.Tech / MCA / BCA or equivalent in Computer Science or IT",k:"Programming fundamentals, web technologies (HTML, CSS, JavaScript), databases and APIs",b:"Build, test and maintain software products and client projects alongside our development team."}];
 
 /* CERTS: published internship certificates. no=certificate number, name, domain, org, duration, date, status ("Valid" or "Revoked"). */
 const CERTS=[];

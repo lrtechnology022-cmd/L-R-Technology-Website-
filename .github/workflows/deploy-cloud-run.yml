@@ -42,8 +42,9 @@ jobs:
             --service-account sites-runtime@lr-technology-sites.iam.gserviceaccount.com \
             --allow-unauthenticated \
             --min-instances 0 \
-            --max-instances 3 \
-            --cpu-boost \
+            --max-instances 1 \
+            --cpu-throttling \
+            --no-cpu-boost \
             --set-env-vars BLOB_BUCKET=lr-technology-sites-data \
             --set-secrets ADMIN_USER=lr-website-admin-user:latest,ADMIN_PASSWORD=lr-website-admin-password:latest,SESSION_SECRET=lr-website-session-secret:latest \
             --quiet

@@ -1,0 +1,8 @@
+.git
+.github
+.netlify
+node_modules
+README.md
+Dockerfile
+.dockerignore
+.gcloudignore

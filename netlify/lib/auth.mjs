@@ -1,5 +1,5 @@
 // Shared helpers for the admin functions: storage, signed sessions, password hashing.
-import { getStore } from "@netlify/blobs";
+import { getStore } from "./gcs-blobs.mjs";
 import crypto from "node:crypto";
 
 export const siteStore = () => getStore({ name: "site", consistency: "strong" });

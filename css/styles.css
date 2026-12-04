@@ -506,3 +506,35 @@ nav#nv a.el.pay:hover{background:#f59e0b;color:#2a1700}
 nav#nv a{white-space:nowrap}
 @media(min-width:961px) and (max-width:1320px){nav#nv a{padding:8px 7px;font-size:13.5px}nav#nv a.el,nav#nv a.al{margin-left:5px;padding:6px 10px}}
 @media(min-width:961px) and (max-width:1080px){nav#nv a{padding:8px 6px;font-size:13px}nav#nv a.el{padding:6px 9px}nav#nv a.al{font-size:0;gap:0;padding:8px 10px}nav#nv a.al .i{font-size:16px}}
+/* ---------- Header menu (redesign) ---------- */
+nav#nv{gap:12px}
+.nvl{position:relative;display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1c;box-shadow:inset 0 1px 0 #ffffff12,0 8px 24px -14px #000}
+.nvh{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:999px;background:linear-gradient(135deg,#2563eb,#06b6d4);box-shadow:0 8px 20px -6px #2563ebcc,inset 0 1px 0 #ffffff47;opacity:0;pointer-events:none;z-index:0;transition:transform .38s cubic-bezier(.3,1.35,.5,1),width .38s cubic-bezier(.3,1.35,.5,1),opacity .25s}
+nav#nv .nvl a{z-index:1;display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:none!important;color:#ffffffc4;font-weight:600;letter-spacing:.01em;transition:color .25s}
+nav#nv .nvl a:hover,nav#nv .nvl a.act,nav#nv .nvl a:focus-visible{color:#fff}
+nav#nv .nvl a::after{display:none!important}
+nav#nv .nvl a:focus-visible{outline:none}
+.nvl .ni{display:none}
+.nvc{display:flex;align-items:center;gap:8px}
+nav#nv .nvc a.el{--c:#22c55e;--t:#22c55e1f;--ink:#03250f;position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:7px;margin:0;padding:8px 16px;border-radius:999px;border:1.5px solid var(--c);background:var(--t);color:#fff;font-weight:800;transition:transform .25s,box-shadow .25s,background .25s,color .25s}
+nav#nv .nvc a.cr{--c:#22d3ee;--t:#22d3ee1c;--ink:#04202a}
+nav#nv .nvc a.pay{--c:#f59e0b;--t:#f59e0b21;--ink:#2a1700}
+nav#nv .nvc a.el::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,#ffffffa6,transparent);transform:skewX(-20deg);transition:left .65s ease}
+nav#nv .nvc a.el:hover,nav#nv .nvc a.el:focus-visible,nav#nv .nvc a.el.act{background:var(--c);color:var(--ink);transform:translateY(-2px);box-shadow:0 10px 24px -8px var(--c);outline:none}
+nav#nv .nvc a.el:hover::before,nav#nv .nvc a.el:focus-visible::before{left:135%}
+.nvc .ni{display:inline-flex;font-size:15px}
+@media(min-width:961px) and (max-width:1320px){nav#nv{gap:8px}nav#nv .nvl a{padding:8px 11px;font-size:13.5px}nav#nv .nvc a.el{padding:7px 12px;font-size:13.5px}.nvc{gap:6px}.nvc .ni{display:none}}
+@media(min-width:961px) and (max-width:1100px){nav#nv{gap:6px}.nvl{padding:4px}.nvh{top:4px;bottom:4px}nav#nv .nvl a{padding:7px 8px;font-size:13px}nav#nv .nvc a.el{padding:6px 10px;font-size:13px}.nvc{gap:5px}}
+@media(max-width:960px){
+  nav#nv{gap:0;padding:14px 16px 20px}
+  .nvl{flex-direction:column;align-items:stretch;gap:4px;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+  .nvh{display:none}
+  nav#nv .nvl a{display:flex;gap:12px;padding:9px 12px;border-radius:14px;font-size:15.5px;transition:background .2s,color .2s}
+  nav#nv .nvl a:hover,nav#nv .nvl a.act{background:linear-gradient(135deg,#2563eb4d,#06b6d41f)!important}
+  .nvl .ni{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:11px;background:#ffffff12;color:#7dd3fc;font-size:18px;transition:background .2s,color .2s}
+  nav#nv .nvl a:hover .ni,nav#nv .nvl a.act .ni{background:linear-gradient(135deg,#2563eb,#06b6d4);color:#fff}
+  .nvc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:14px;border-top:1px solid #ffffff1a}
+  nav#nv .nvc a.el{justify-content:center;padding:11px 6px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.nvh,nav#nv .nvc a.el,nav#nv .nvc a.el::before{transition:none}}
+@media(max-width:960px){nav#nv{background:linear-gradient(180deg,#0b1c40,#081634)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 24px 40px -12px #000c}}

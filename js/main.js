@@ -90,15 +90,6 @@ if(!RM)setInterval(()=>{if(!document.hidden)add()},2400);
 
 /* ---------- Header, menu, back to top ---------- */
 const nv=$("#nv"),mb=$("#mb"),hdr=$("#hdr"),tb=$("#top-btn");
-/* Sliding highlight that follows the mouse across the main menu links */
-{const g=document.querySelector("#nv .nvl");if(g){const hl=document.createElement("span");hl.className="nvh";hl.setAttribute("aria-hidden","true");g.prepend(hl);let over=false;
- const place=a=>{if(!a||innerWidth<=960){hl.style.opacity=0;return}hl.style.width=a.offsetWidth+"px";hl.style.transform="translateX("+a.offsetLeft+"px)";hl.style.opacity=1};
- const rest=()=>place(g.querySelector("a.act"));
- g.addEventListener("mouseover",e=>{const a=e.target.closest("a");if(a){over=true;place(a)}});
- g.addEventListener("mouseleave",()=>{over=false;rest()});
- g.addEventListener("focusin",e=>{const a=e.target.closest("a");if(a)place(a)});g.addEventListener("focusout",()=>{if(!over)rest()});
- new MutationObserver(()=>{if(!over)rest()}).observe(g,{subtree:true,attributes:true,attributeFilter:["class"]});
- addEventListener("resize",()=>{if(!over)rest()});document.fonts&&document.fonts.ready.then(rest)}}
 mb.onclick=()=>{const o=nv.classList.toggle("o");mb.setAttribute("aria-expanded",o)};
 nv.addEventListener("click",e=>{if(e.target.closest("a")){nv.classList.remove("o");mb.setAttribute("aria-expanded",false)}});
 tb.onclick=()=>scrollTo({top:0,behavior:RM?"auto":"smooth"});

@@ -538,3 +538,21 @@ nav#nv .nvc a.el:hover::before,nav#nv .nvc a.el:focus-visible::before{left:135%}
 }
 @media(prefers-reduced-motion:reduce){.nvh,nav#nv .nvc a.el,nav#nv .nvc a.el::before{transition:none}}
 @media(max-width:960px){nav#nv{background:linear-gradient(180deg,#0b1c40,#081634)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 24px 40px -12px #000c}}
+/* ---------- Menu links as pill buttons (same design as Career / Election / Pay Now) ---------- */
+.nvl{gap:8px;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+.nvh{display:none!important}
+nav#nv .nvl a{--c:#3b82f6;--t:#3b82f61f;position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:999px;border:1.5px solid var(--c);background:var(--t)!important;color:#fff;font-weight:800;transition:transform .25s,box-shadow .25s,background .25s,color .25s}
+nav#nv .nvl a::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,#ffffffa6,transparent);transform:skewX(-20deg);transition:left .65s ease}
+nav#nv .nvl a:hover,nav#nv .nvl a:focus-visible,nav#nv .nvl a.act{background:var(--c)!important;color:#fff;transform:translateY(-2px);box-shadow:0 10px 24px -8px var(--c);outline:none}
+nav#nv .nvl a:hover::before,nav#nv .nvl a:focus-visible::before{left:135%}
+.nvl .ni{display:inline-flex;font-size:15px}
+@media(min-width:961px) and (max-width:1440px){nav#nv{gap:6px}.nvl,.nvc{gap:6px}nav#nv .nvl a,nav#nv .nvc a.el{padding:7px 11px;font-size:13.5px}.nvl .ni,.nvc .ni{display:none}}
+@media(min-width:961px) and (max-width:1180px){nav#nv{gap:4px}.nvl,.nvc{gap:4px}nav#nv .nvl a,nav#nv .nvc a.el{padding:6px 8px;font-size:12.5px;border-width:1.2px}}
+@media(max-width:960px){
+  .nvl{gap:8px}
+  nav#nv .nvl a{display:flex;gap:12px;padding:7px 10px;border-radius:16px;font-size:15.5px;transform:none!important}
+  .nvl .ni{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;background:#ffffff14;color:#bfdbfe;font-size:18px}
+  nav#nv .nvl a:hover .ni,nav#nv .nvl a.act .ni{background:#ffffff2e;color:#fff}
+  nav#nv .nvc a.el{border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){nav#nv .nvl a,nav#nv .nvl a::before{transition:none}}

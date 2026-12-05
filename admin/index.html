@@ -182,6 +182,7 @@ body{background:var(--alt);min-height:100vh}
 <script src="/js/vendor/qrcode.js"></script>
 <script src="/js/docview.js"></script>
 <link rel="stylesheet" href="/admin/crm.css">
+<link rel="stylesheet" href="/css/docview.css">
 <script>
 /* ---------- Setup ---------- */
 const ICO={mail:"M4 6h16v12H4zM4 7l8 6 8-6",card:"M3 6h18v12H3zM3 10h18M7 15h4",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-5.6",brief:"M3 8h18v12H3zM9 8V5h6v3M3 13h18",award:"M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14L7 21l5-3 5 3-1.5-7",building:"M5 21V4h9v17M14 9h5v12M8 8h2M8 12h2M8 16h2M3 21h18",layers:"M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",clipboard:"M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4",chart:"M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-9",lock:"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",up:"M12 19V5M6 11l6-6 6 6",down:"M12 5v14M6 13l6 6 6-6",trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",plus:"M12 5v14M5 12h14",chev:"M9 6l6 6-6 6"};
@@ -198,8 +199,8 @@ vac:{label:"Job openings",icon:"brief",desc:"Vacancies on the Career → Our Ope
  fields:[["t","Job title","text",1],["d","Department","text"],["l","Location","text"],["y","Employment type","select",0,["Full Time","Part Time","Contract","Internship","Remote"]],["q","Qualifications","area"],["k","Skills","area"],["b","Description","area"]]},
 certs:{label:"Certificates",icon:"award",desc:"Internship and work experience certificates that can be checked on Career → Internship → Verify Certificate. Pick the certificate type first: Experience (for employees) or Internship. Only “Valid” ones verify. Numbers are generated automatically for each domain.",title:c=>c.no||"New certificate",sub:c=>[c.name,c.domain,c.status].filter(Boolean).join(" · "),blank:{no:"",name:"",domain:DOMAINS[0],org:"L R Technology Services Pvt. Ltd.",duration:"",date:"",status:"Valid"},search:true,
  onNew:()=>{const d=cdf!="All"&&CDOMAINS.includes(cdf)?cdf:DOMAINS[0];return {domain:d,no:nextCertNo(d),date:todayISO2()}},
- fields:[["ctype","Certificate type","select",0,["Experience","Internship"]],["no","Certificate number (automatic)","auto",1],["name","Candidate name","text",1],["domain","Internship domain","select",0,DOMAINS],["org","Organization","text"],["desg","Designation","text",0,"e.g. Software Developer / Web Development Intern"],["dept","Department","text",0,"e.g. Technology"],["start","Start date (joining date)","date"],["end","End date (last working day)","date"],["duration","Duration (filled in from the dates)","text",0,"e.g. 2 months"],["date","Certificate issue date","date"],["status","Status","select",0,["Valid","Revoked"]]],
- extra:(c,i)=>`<div class="acts f"><button type="button" class="btn b1 sm" data-cview="${i}">View / print certificate</button><small style="color:var(--muted);align-self:center">Opens a printable A4 certificate with a QR code. Save first so the QR code verifies.</small></div>`},
+ fields:[["ctype","Certificate type","select",0,["Experience","Internship"]],["no","Certificate number (automatic)","auto",1],["name","Candidate name","text",1],["domain","Internship domain","select",0,DOMAINS],["org","Organization","text"],["em","Candidate email (the certificate is sent here)","email",0,"name@example.com"],["desg","Role / designation","text",0,"e.g. Software Developer / Web Development Intern"],["dept","Department","text",0,"e.g. Technology"],["start","Start date (joining date)","date"],["end","End date (last working day)","date"],["duration","Duration (filled in from the dates)","text",0,"e.g. 2 months"],["date","Certificate issue date","date"],["status","Status","select",0,["Valid","Revoked"]]],
+ extra:(c,i)=>`<div class="acts f"><button type="button" class="btn b3 sm" data-csend="${i}">Preview &amp; send</button><button type="button" class="btn b1 sm" data-cview="${i}">View / print certificate</button><small style="color:var(--muted);align-self:center">${window.certSentNote?certSentNote(c):"Preview the certificate, then generate and email it to the candidate."}</small></div>`},
 logos:{label:"Client logos",icon:"building",desc:"Logos in the “Trusted by our clients” strip.",title:c=>c.n||"New client",thumb:c=>c.logo,blank:{n:"",logo:""},
  fields:[["n","Client name","text",1],["logo","Logo","image"]]},
 products:{label:"Products",icon:"layers",desc:"Cards in the Products section. Without a link, the card shows “Request a demo”.",title:p=>p.t||"New product",sub:p=>p.url,blank:{icon:"layers",t:"",d:"",url:"",label:""},
@@ -364,7 +365,7 @@ pane.addEventListener("click",async e=>{if(!APPS[cur])return;const t=e.target;
  const ct=t.closest("[data-acert]");if(ct){const x=AP[cur].find(y=>y.id==ct.dataset.acert),d=x.data;
   if(DATA.certs.some(c=>String(c.name).trim().toLowerCase()==d.name.trim().toLowerCase())&&!confirm(d.name+" already has a certificate. Create another one?"))return;
   const dom=cur=="job"?WX:DOMAINS.includes(d.domain)?d.domain:DOMAINS[0],no=nextCertNo(dom);
-  DATA.certs.unshift({no,name:d.name,domain:dom,org:"L R Technology Services Pvt. Ltd.",desg:cur=="job"?d.pos||"":"",dept:"",start:"",end:"",duration:"",date:todayISO2(),status:"Valid"});
+  DATA.certs.unshift({no,name:d.name,em:d.email||"",domain:dom,org:"L R Technology Services Pvt. Ltd.",desg:cur=="job"?d.pos||"":"",dept:"",start:"",end:"",duration:"",date:todayISO2(),status:"Valid"});
   cur="certs";cdf="All";openIdx=new Set([0]);q="";render();scrollTo(0,0);toast("Certificate "+no+" drafted. Add the start and end dates, then click “Save and publish”.")}});
 function exportCSV(t){const a=APPS[t],rows=[["Received","Status",...a.fields.map(f=>f[1]),"Notes","Source"]];
  (AP[t]||[]).forEach(x=>rows.push([fmtDate(x.created),x.status,...a.fields.map(f=>x.data[f[0]]||""),x.notes||"",x.source||""]));
@@ -376,7 +377,7 @@ function exportCSV(t){const a=APPS[t],rows=[["Received","Status",...a.fields.map
 pane.addEventListener("click",e=>{const b=e.target.closest("[data-cview]");if(!b||cur!="certs")return;const c=DATA.certs[+b.dataset.cview];
  if(!String(c.no).trim()||!String(c.name).trim()){toast("Enter the certificate number and candidate name first.",1);return}
  const saved=JSON.parse(SAVED.certs).some(x=>JSON.stringify(x)==JSON.stringify(c));sessionStorage.setItem("lrt-cert-preview",JSON.stringify({...c,_draft:!saved}));
- window.open("/admin/certificate.html?no="+encodeURIComponent(c.no.trim()),"_blank")});
+ window.open("/certificate?no="+encodeURIComponent(c.no.trim()),"_blank")});
 
 /* ---------- Certificate signature ---------- */
 let SIG=null;
@@ -448,10 +449,10 @@ function drawDocs(){const L=$("#dlist");if(!L)return;const type=dtype(),all=(DOC
 function renderDocEditor(){const p=$("#pane"),d=DED,isInv=d.type=="invoice",c=d.client,saved=!!d.id;
  const opt=(arr,v)=>arr.map(o=>`<option${o==v?" selected":""}>${esc(o)}</option>`).join("");
  p.innerHTML=`<div class="ph"><div><button type="button" class="btn b4 sm2" id="dback">← All ${isInv?"invoices":"quotations"}</button><h2 style="margin-top:12px">${saved?esc(d.no):"New "+d.type}</h2><p>${saved?`Created ${esc(fmtDate(d.created))}${d.fromQuote?` · from quotation ${esc(d.fromQuote)}`:""}${d.paymentRef?` · paid online (${esc(d.paymentRef)})`:""}`:"The number is given automatically when you save."}</p></div>
-  <div class="tools">${saved?`<a class="btn b4 sm2" href="${docLink(d)}" target="_blank" rel="noopener">Preview</a><a class="btn b4 sm2" href="${docLink(d)}&print=1" target="_blank" rel="noopener">PDF / Print</a><button type="button" class="btn b4 sm2" id="dshare">Copy link</button><button type="button" class="btn b4 sm2" id="dwa">WhatsApp</button>`:""}${saved&&!isInv?`<button type="button" class="btn b4 sm2" id="dconv">Convert to invoice</button>`:""}${saved?`<button type="button" class="btn b4 sm2" id="ddel" style="color:#ef4444">Delete</button>`:""}<button type="button" class="btn b3 sm" id="dsave">${saved?"Save changes":"Save "+d.type}</button></div></div>
+  <div class="tools">${saved?`<a class="btn b4 sm2" href="${docLink(d)}" target="_blank" rel="noopener">Preview</a><a class="btn b4 sm2" href="${docLink(d)}&print=1" target="_blank" rel="noopener">PDF / Print</a><button type="button" class="btn b4 sm2" id="dshare">Copy link</button><button type="button" class="btn b4 sm2" id="dwa">WhatsApp</button><button type="button" class="btn b4 sm2" id="dmail">Email to customer</button>`:""}${saved&&!isInv?`<button type="button" class="btn b4 sm2" id="dconv">Convert to invoice</button>`:""}${saved?`<button type="button" class="btn b4 sm2" id="ddel" style="color:#ef4444">Delete</button>`:""}<button type="button" class="btn b3 sm" id="dsave">${saved?"Save changes":"Save "+d.type}</button></div></div>
  <div class="ded">
   <div class="card2 dcard"><h3>${isInv?"Bill to":"Client"}</h3><div class="dg">
-   <label>Contact name<input data-c="name" value="${esc(c.name)}"></label><label>Company / organisation<input data-c="company" value="${esc(c.company)}"></label>
+   <label>Contact name<input data-c="name" value="${esc(c.name)}"></label><label>Role / designation<input data-c="role" value="${esc(c.role||"")}" placeholder="e.g. Director, Purchase Manager"></label><label class="f">Company / organisation<input data-c="company" value="${esc(c.company)}"></label>
    <label>Mobile<input data-c="phone" value="${esc(c.phone)}"></label><label>Email<input data-c="email" type="email" value="${esc(c.email)}"></label>
    <label class="f">Address<textarea data-c="address" rows="2">${esc(c.address)}</textarea></label>
    <label>GSTIN (optional)<input data-c="gstin" value="${esc(c.gstin)}" placeholder="21ABCDE1234F1Z5" style="text-transform:uppercase"></label><label>State (place of supply)<select data-c="state"><option value="">—</option>${opt(STATES,c.state)}</select></label></div></div>
@@ -469,7 +470,8 @@ function renderDocEditor(){const p=$("#pane"),d=DED,isInv=d.type=="invoice",c=d.
  $("#dadd").onclick=()=>{d.items.push({d:"",hsn:d.items.at(-1)?.hsn||"",qty:1,unit:"",rate:0,gst:d.items.at(-1)?.gst??18});drawItems();drawTot();const r=$("#ditb").lastElementChild;r&&r.querySelector("textarea").focus()};
  p.querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{c[el.dataset.c]=el.value;if(el.dataset.c=="state"&&d.taxMode!="none"&&BILL){d.taxMode=!el.value||el.value==(BILL.state||"Odisha")?"intra":"inter";p.querySelector('[data-k="taxMode"]').value=d.taxMode;drawTot()}}));
  p.querySelectorAll(".dcard [data-k]").forEach(el=>el.addEventListener("input",()=>{d[el.dataset.k]=el.value;if(el.dataset.k=="taxMode")drawTot()}));
- $("#dsave").onclick=saveDoc;
+ $("#dsave").onclick=()=>saveDoc();
+ if(saved)$("#dmail").onclick=()=>{if(dirtyDoc()){toast("Save your changes first, then email.",1);return}docPreview(d,"mail")};
  if(saved){$("#dshare").onclick=()=>{navigator.clipboard.writeText(docLink(d)).then(()=>toast("Link copied. Send it to your client."),()=>prompt("Copy this link:",docLink(d)))};
   $("#dwa").onclick=()=>{const t=LRTDoc.totals(d),ph=String(c.phone||"").replace(/\D/g,""),to=ph.length==10?"91"+ph:ph;
    const msg=`Dear ${c.name||c.company||"Sir/Madam"},\n\nPlease find our ${isInv?"invoice":"quotation"} ${d.no} for ${LRTDoc.money(t.total)}.\nView / download: ${docLink(d)}${isInv?"\nYou can pay online from the same link.":""}\n\nThank you,\n${(BILL&&BILL.name)||"L R Technology"}`;
@@ -484,22 +486,27 @@ function renderDocEditor(){const p=$("#pane"),d=DED,isInv=d.type=="invoice",c=d.
 const strip=d=>{const {_orig,...r}=d;return r};
 const dirtyDoc=()=>DED&&DED._orig!==JSON.stringify(strip(DED));
 function drawItems(){const d=DED,tb=$("#ditb");
- tb.innerHTML=d.items.map((it,i)=>`<tr><td><textarea rows="1" data-it="${i}" data-f="d" placeholder="Service or product">${esc(it.d)}</textarea></td><td><input data-it="${i}" data-f="hsn" value="${esc(it.hsn)}"></td><td><input type="number" min="0" step="any" data-it="${i}" data-f="qty" value="${esc(it.qty)}"></td><td><input data-it="${i}" data-f="unit" value="${esc(it.unit)}" placeholder="nos"></td><td><input type="number" min="0" step="any" data-it="${i}" data-f="rate" value="${esc(it.rate)}"></td><td><select data-it="${i}" data-f="gst">${[0,5,12,18,28].map(g=>`<option value="${g}"${+it.gst==g?" selected":""}>${g}%</option>`).join("")}</select></td><td class="r amt" data-amt="${i}"></td><td><button type="button" class="ib2 del" data-rm="${i}" aria-label="Remove item">${si("trash")}</button></td></tr>`).join("");
+ tb.innerHTML=d.items.map((it,i)=>`<tr><td>${window.itemPicker?itemPicker(i):""}<textarea rows="${Math.min(4,String(it.d||"").split("\n").length)}" data-it="${i}" data-f="d" placeholder="Description (choose above or type your own)">${esc(it.d)}</textarea></td><td><input data-it="${i}" data-f="hsn" value="${esc(it.hsn)}"></td><td><input type="number" min="0" step="any" data-it="${i}" data-f="qty" value="${esc(it.qty)}"></td><td><input data-it="${i}" data-f="unit" value="${esc(it.unit)}" placeholder="nos"></td><td><input type="number" min="0" step="any" data-it="${i}" data-f="rate" value="${esc(it.rate)}"></td><td><select data-it="${i}" data-f="gst">${[0,5,12,18,28].map(g=>`<option value="${g}"${+it.gst==g?" selected":""}>${g}%</option>`).join("")}</select></td><td class="r amt" data-amt="${i}"></td><td><button type="button" class="ib2 del" data-rm="${i}" aria-label="Remove item">${si("trash")}</button></td></tr>`).join("");
  tb.querySelectorAll("[data-it]").forEach(el=>el.addEventListener("input",()=>{const it=d.items[+el.dataset.it],f=el.dataset.f;it[f]=["qty","rate","gst"].includes(f)?Number(el.value)||0:el.value;drawTot()}));
+ if(window.wirePicker)wirePicker(tb);
  tb.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{d.items.splice(+b.dataset.rm,1);if(!d.items.length)d.items.push({d:"",hsn:"",qty:1,unit:"",rate:0,gst:18});drawItems();drawTot()})}
 function drawTot(){const d=DED,t=LRTDoc.totals(d);d.total=t.total;
  d.items.forEach((it,i)=>{const c=document.querySelector(`[data-amt="${i}"]`);if(c)c.textContent=inr((Number(it.qty)||0)*(Number(it.rate)||0))});
  const half=t.mode=="intra";
  $("#dtot").innerHTML=`<div><span>Subtotal</span><b>${inr(t.sub)}</b></div><div><span>Discount (₹)</span><input type="number" min="0" step="any" id="ddisc" value="${esc(d.discount||0)}"></div>${t.taxes.map(g=>half?`<div><span>CGST ${g.rate/2}%</span><b>${inr(g.tax/2)}</b></div><div><span>SGST ${g.rate/2}%</span><b>${inr(g.tax-Math.round(g.tax/2*100)/100)}</b></div>`:`<div><span>IGST ${g.rate}%</span><b>${inr(g.tax)}</b></div>`).join("")}${t.round?`<div><span>Round off</span><b>${t.round>0?"+":"−"} ${inr(Math.abs(t.round))}</b></div>`:""}<div class="g"><span>Total</span><b>${inr(t.total)}</b></div><small>${esc(LRTDoc.inWords(t.total))}</small>`;
  const di=$("#ddisc");di.oninput=()=>{d.discount=Number(di.value)||0;const pos=di.selectionStart;drawTot();const n=$("#ddisc");n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}
-async function saveDoc(){const d=DED,m=$("#dmsg"),b=$("#dsave");m.className="msg";
+async function saveDoc(opts){opts=opts&&opts.confirmed?opts:{};const d=DED,m=$("#dmsg"),b=$("#dsave");m.className="msg";
  if(!(d.client.name||d.client.company)){m.className="msg bad";m.textContent="Add the client name or company.";return}
  if(!d.items.some(i=>i.d&&Number(i.rate)>0)){m.className="msg bad";m.textContent="Add at least one item with a description and rate.";return}
  if(d.client.gstin&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/i.test(d.client.gstin)){m.className="msg bad";m.textContent="The client GSTIN should be 15 characters, for example 21ABCDE1234F1Z5.";return}
- d.total=LRTDoc.totals(d).total;b.disabled=true;
- try{const r=d.id?await api("docs",{method:"PUT",body:JSON.stringify({id:d.id,doc:strip(d)})}):await api("docs",{method:"POST",body:JSON.stringify({doc:strip(d)})});
+ d.total=LRTDoc.totals(d).total;
+ if(!d.id&&!opts.confirmed&&window.docPreview)return docPreview(d,"new");
+ b.disabled=true;
+ try{const r=d.id?await api("docs",{method:"PUT",body:JSON.stringify({id:d.id,doc:strip(d)})}):await api("docs",{method:"POST",body:JSON.stringify({doc:strip(d),sendMail:!!opts.sendMail})});
   const i=DOCS.findIndex(x=>x.id==r.doc.id);if(i>=0)DOCS[i]=r.doc;else DOCS.unshift(r.doc);
-  DED=JSON.parse(JSON.stringify(r.doc));renderDocEditor();toast((d.id?"Saved ":"Created ")+r.doc.no+".")}
+  DED=JSON.parse(JSON.stringify(r.doc));renderDocEditor();
+  if(r.mail&&!r.mail.ok)toast("Created "+r.doc.no+", but the email was not sent: "+r.mail.error,1);
+  else toast((d.id?"Saved ":"Created ")+r.doc.no+(r.mail&&r.mail.ok?" and emailed to "+r.mail.to:"")+".")}
  catch(err){m.className="msg bad";m.textContent=err.message}finally{const nb=$("#dsave");if(nb)nb.disabled=false}}
 
 async function renderBillSet(){const p=$("#pane");p.innerHTML=`<div class="ph"><div><h2>Billing settings</h2><p>Your company details, bank account and UPI ID, printed on every quotation and invoice.</p></div></div><div class="empty">Loading…</div>`;
@@ -512,7 +519,8 @@ async function renderBillSet(){const p=$("#pane");p.innerHTML=`<div class="ph"><
  <div class="card2 dcard"><h3>Payments</h3><div class="dg">${F("upi","UPI ID (for the Scan to pay QR)","lrtechnology@okaxis")}${F("bankHolder","Account name")}${F("bankName","Bank name")}${F("bankBranch","Branch")}${F("bankAcc","Account number")}${F("bankIfsc","IFSC code")}</div>
   <p style="color:var(--muted);font-size:13.5px;margin:12px 0 0">The UPI QR on unpaid invoices opens any UPI app with the amount filled in. If Razorpay is connected (Payment gateway), customers also get a <b>Pay now</b> button on the online copy, and the invoice is marked Paid automatically.</p></div>
  <div class="card2 dcard f"><h3>Default terms</h3><div class="dg"><label>Quotation terms<textarea data-b="quoteTerms" rows="4">${esc(b.quoteTerms)}</textarea></label><label>Invoice terms<textarea data-b="invoiceTerms" rows="4">${esc(b.invoiceTerms)}</textarea></label></div></div></div><div class="msg" id="bmsg"></div>`;
- $("#bsave").onclick=async()=>{const out={...b};p.querySelectorAll("[data-b]").forEach(el=>out[el.dataset.b]=el.value.trim());const m=$("#bmsg");m.className="msg";
+ if(window.billExtras)billExtras(p,b);
+ $("#bsave").onclick=async()=>{const out={...b};p.querySelectorAll("[data-b]").forEach(el=>out[el.dataset.b]=el.value.trim());if(window.BILLITEMS)out.items=BILLITEMS.filter(x=>x.n.trim());const m=$("#bmsg");m.className="msg";
   try{await api("billing",{method:"PUT",body:JSON.stringify(out)});BILL=null;await loadBill();m.className="msg good";m.textContent="Saved. New and existing documents now show these details.";toast("Billing settings saved.")}catch(err){m.className="msg bad";m.textContent=err.message}}}
 
 /* ---------- Payments (Razorpay) ---------- */
@@ -571,5 +579,6 @@ addEventListener("beforeunload",e=>{if(TOKEN&&dirty()){e.preventDefault();e.retu
 if(TOKEN)api("me").then(d=>enter(d.user)).catch(()=>{});
 </script>
 <script src="/admin/crm.js"></script>
+<script src="/admin/send.js"></script>
 </body>
 </html>

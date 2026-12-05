@@ -19,7 +19,8 @@
   "homepage": "https://github.com/lrtechnology022-cmd/L-R-Technology-Website-#readme",
   "private": true,
   "dependencies": {
-    "@google-cloud/storage": "^9.0.0"
+    "@google-cloud/storage": "^9.0.0",
+    "nodemailer": "^7.0.13"
   },
   "engines": {
     "node": ">=22"

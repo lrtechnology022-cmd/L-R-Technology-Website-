@@ -3,8 +3,9 @@ import crypto from "node:crypto";
 import {
   siteStore, mediaStore, appsStore, json, safeEqual, signSession, readSession, hashPassword, checkPassword,
   APP_FIELDS, APP_STATUSES, cleanApp, newAppId, payStore, getPayConfig, sealSecret, openSecret, payMode, PAY_DEFAULTS,
-  docStore, cleanDoc, fyOf, listDocs, BILL_DEFAULTS,
+  docStore, cleanDoc, fyOf, listDocs, BILL_DEFAULTS, cleanPriceList,
 } from "../lib/auth.mjs";
+import { getMailConfig, sealPass, verifyMail, sendMail, sendDocMail, MAIL_DEFAULTS } from "../lib/mail.mjs";
 import {
   CRM_STAGES, cleanContact, newContact, getContact, listContacts, findByPhone, saveContact, deleteContact, addAct,
   upsertLead, normPhone, getMsgConfig, seal, reveal, personalise, sendWhatsApp, sendSMS,
@@ -83,6 +84,7 @@ export default async (req, context) => {
       }
     }
     const content = (await store.get("content", { type: "json" })) || {};
+    if (key === "certs") value = items.map((c) => ({ ...c, em: String(c?.em || "").trim().slice(0, 120) }));
     content[key] = value;
     content.updated = new Date().toISOString();
     await store.setJSON("content", content);
@@ -150,6 +152,7 @@ export default async (req, context) => {
     if (out.gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/i.test(out.gstin)) return json({ error: "The GSTIN should be 15 characters, for example 21ABCDE1234F1Z5." }, 400);
     out.gstin = out.gstin.toUpperCase();
     out.pan = out.pan.toUpperCase();
+    out.items = cleanPriceList(b.items);
     await store.setJSON("billing", out);
     return json({ ok: true });
   }
@@ -157,7 +160,7 @@ export default async (req, context) => {
     const ds = docStore();
     if (req.method === "GET") return json({ items: (await listDocs()).filter((d) => !d.deleted) });
     const b = await req.json().catch(() => ({}));
-    if (req.method === "POST") {
+    if (req.method === "POST" && !b.action) {
       const clean = cleanDoc(b.doc || {});
       const fy = fyOf(clean.date), code = clean.type === "invoice" ? "INV" : "QT", pre = `LRT/${code}/${fy}/`;
       const all = await listDocs();
@@ -166,7 +169,13 @@ export default async (req, context) => {
       const now = new Date().toISOString();
       const doc = { id, no: pre + String(max + 1).padStart(4, "0"), ...clean, created: now, updated: now };
       await ds.setJSON(id, doc);
-      return json({ doc });
+      let mail = null;
+      const mc = await getMailConfig();
+      if (mc.enabled && b.sendMail && doc.client.email) {
+        try { await sendDocMail(mc, doc, new URL(req.url).origin); doc.mailedAt = new Date().toISOString(); doc.mailedTo = doc.client.email; await ds.setJSON(id, doc); mail = { ok: true, to: doc.client.email }; }
+        catch (e) { mail = { ok: false, error: mailError(e) }; }
+      }
+      return json({ doc, mail });
     }
     const id = String(b.id || b.doc?.id || "");
     if (!/^[A-Za-z0-9_-]{16,40}$/.test(id)) return json({ error: "Invalid document." }, 400);
@@ -180,10 +189,58 @@ export default async (req, context) => {
       await ds.setJSON(id, doc);
       return json({ doc });
     }
+    if (req.method === "POST" && b.action === "mail") {
+      const mc = await getMailConfig();
+      try { await sendDocMail(mc, cur, new URL(req.url).origin); } catch (e) { return json({ error: mailError(e) }, 400); }
+      cur.mailedAt = new Date().toISOString(); cur.mailedTo = cur.client.email;
+      await ds.setJSON(id, cur);
+      return json({ doc: cur });
+    }
     if (req.method === "DELETE") {
       await ds.delete(id);
       return json({ ok: true });
     }
+  }
+
+  if (action === "mail" && req.method === "GET") {
+    const c = await getMailConfig();
+    return json({ enabled: c.enabled, autoSend: c.autoSend, autoCert: c.autoCert !== false, host: c.host, port: c.port, user: c.user, hasPass: !!c.pass, fromName: c.fromName, bcc: c.bcc });
+  }
+  if (action === "mail" && req.method === "PUT") {
+    const b = await req.json().catch(() => ({}));
+    const cur = await getMailConfig();
+    const c = {
+      ...cur, enabled: !!b.enabled, autoSend: !!b.autoSend, autoCert: !!b.autoCert,
+      host: String(b.host || "").trim().slice(0, 100), port: Number(b.port) || 465, user: String(b.user || "").trim().slice(0, 120),
+      fromName: String(b.fromName || "").trim().slice(0, 80) || MAIL_DEFAULTS.fromName, bcc: String(b.bcc || "").trim().slice(0, 120),
+    };
+    if (b.pass) c.pass = sealPass(String(b.pass).replace(/\s+/g, ""));
+    if (c.user && !/^\S+@\S+\.\S+$/.test(c.user)) return json({ error: "Enter the full email address, for example yourname@gmail.com." }, 400);
+    if (c.bcc && !/^\S+@\S+\.\S+$/.test(c.bcc)) return json({ error: "The copy-to address does not look right." }, 400);
+    if (c.enabled) {
+      if (!c.host || !c.user || !c.pass) return json({ error: "Add the mail server, email address and password before turning email on." }, 400);
+      try { await verifyMail(c); } catch (e) { return json({ error: mailError(e) }, 400); }
+    }
+    await siteStore().setJSON("mail", c);
+    return json({ ok: true });
+  }
+  if (action === "cert-mail" && req.method === "GET") return json({ sent: (await store.get("certmail", { type: "json" })) || {} });
+  if (action === "cert-mail" && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const no = String(b.no || "").trim().toUpperCase();
+    const content = (await store.get("content", { type: "json" })) || {};
+    const c = (content.certs || []).find((x) => String(x.no || "").trim().toUpperCase() === no);
+    if (!c) return json({ error: "Save the certificate first." }, 400);
+    try { await mailCert(c, new URL(req.url).origin); } catch (e) { return json({ error: mailError(e) }, 400); }
+    return json({ ok: true, to: c.em });
+  }
+  if (action === "mail-test" && req.method === "POST") {
+    const b = await req.json().catch(() => ({}));
+    const to = String(b.to || "").trim();
+    if (!/^\S+@\S+\.\S+$/.test(to)) return json({ error: "Enter an email address for the test." }, 400);
+    try { await sendMail(await getMailConfig(), { to, subject: "Test email from L R Technology admin", html: "<p>Email is working. Quotations, invoices and certificates can now be emailed to customers.</p>", text: "Email is working." }); }
+    catch (e) { return json({ error: mailError(e) }, 400); }
+    return json({ ok: true });
   }
 
   if (action.startsWith("crm") || action.startsWith("messaging")) return handleCrm(req, action);
@@ -429,4 +486,39 @@ async function handleCrm(req, action) {
     return json({ item: await saveContact(c, prevPhone) });
   }
   return json({ error: "Not found." }, 404);
+}
+
+function mailError(e) {
+  const m = String(e?.message || e || "");
+  if (/Invalid login|535|Username and Password not accepted|authentication failed|AUTH/i.test(m)) return "The mail server rejected the email address or password. For Gmail, use an App Password (Google Account → Security → App passwords), not your normal password.";
+  if (/ENOTFOUND|ECONNREFUSED|ETIMEDOUT|timeout|ESOCKET/i.test(m)) return "Could not connect to the mail server. Check the server name and port.";
+  return m.slice(0, 200) || "Could not send the email.";
+}
+
+// Email one saved certificate to its holder (after the admin previews it).
+async function mailCert(c, origin) {
+  const mc = await getMailConfig();
+  const store = siteStore();
+  {
+    const no = String(c.no || "").trim().toUpperCase();
+    if (c.status !== "Valid") throw new Error("Only valid certificates can be sent.");
+    if (!/^\S+@\S+\.\S+$/.test(c.em || "")) throw new Error("Add the candidate's email address first.");
+    const wx = c.domain === "Work Experience", kind = wx ? "work experience certificate" : "internship certificate";
+    const view = origin + "/certificate?no=" + encodeURIComponent(c.no), verify = origin + "/?cert=" + encodeURIComponent(c.no) + "#verify";
+    const e = (t) => String(t ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+    const html = `<div style="background:#eef2f9;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#0b1a3a"><div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;border:1px solid #dfe5f0"><div style="height:6px;background:linear-gradient(90deg,#2563eb,#06b6d4,#b8892d)"></div><div style="padding:26px 28px">
+<div style="font-size:18px;font-weight:800">L R Technology Services Pvt. Ltd.</div>
+<p style="margin:22px 0 10px">Dear ${e(c.name)},</p>
+<p style="line-height:1.6;margin:0 0 16px">${wx ? "Thank you for your contribution to our team." : "Congratulations on completing your internship" + (c.domain ? " in <b>" + e(c.domain) + "</b>" : "") + "!"} Your ${kind} has been issued.</p>
+<p style="margin:0 0 18px;font-size:14px;color:#55627f">Certificate number: <b style="color:#0b1a3a">${e(c.no)}</b></p>
+<a href="${e(view)}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 22px;border-radius:999px;background:#2563eb;color:#fff;font-weight:700;text-decoration:none">View &amp; download certificate</a><a href="${e(verify)}" style="display:inline-block;margin:0 0 8px;padding:12px 22px;border-radius:999px;background:#0a1a3b;color:#fff;font-weight:700;text-decoration:none">Verify online</a>
+<p style="line-height:1.6;margin:18px 0 0">Anyone can check this certificate by scanning its QR code or entering the number on our website.</p>
+<p style="margin:16px 0 0">Best wishes,<br><b>L R Technology Services Pvt. Ltd.</b></p></div></div></div>`;
+    {
+      await sendMail(mc, { to: c.em, subject: `Your ${kind} ${c.no} – L R Technology`, html, text: `Dear ${c.name},\n\nYour ${kind} ${c.no} has been issued.\nView and download: ${view}\nVerify: ${verify}\n\nL R Technology Services Pvt. Ltd.` });
+      const sent = (await store.get("certmail", { type: "json" })) || {};
+      sent[no] = new Date().toISOString();
+      await store.setJSON("certmail", sent);
+    }
+  }
 }

@@ -45,7 +45,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;col
 .rib::after{right:-4mm;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
 .pre{margin-top:6mm;font-size:11pt;color:#55627f;letter-spacing:.04em}
 .nm{margin-top:2mm;font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:32pt;letter-spacing:.02em;line-height:1.2;color:var(--navy);padding:0 14mm 1.5mm;border-bottom:.35mm solid var(--gold);min-width:150mm}
-.txt{margin-top:4.5mm;max-width:226mm;font-family:"Cinzel",Georgia,serif;font-size:11.5pt;line-height:1.75;color:#2b3a5c}
+.txt{margin-top:4.5mm;max-width:226mm;font-family:"Cinzel",Georgia,serif;font-size:11pt;line-height:1.72;color:#2b3a5c}
 .txt b{font-weight:700;color:var(--navy)}
 .txt b{white-space:nowrap}
 .hl{font-weight:800;color:var(--ac);background:color-mix(in srgb,var(--ac) 11%,#fff);border-bottom:.45mm solid var(--ac);padding:.3mm 1.6mm;border-radius:1mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -107,16 +107,17 @@ function fail(html){$("#tb").querySelector(".pr").remove();$("#hint").remove();$
 
 async function boot(){
  const no=new URLSearchParams(location.search).get("no")||"";
+ // Admins (logged in) can preview drafts; everyone else sees only saved, valid certificates.
  const token=sessionStorage.getItem("lrt-admin");
- if(!token)return fail(`<h2>Please log in</h2><p>Certificates can be printed from the admin panel.</p><a href="/admin/">Go to admin login</a>`);
- const me=await fetch("/api/admin/me",{headers:{authorization:"Bearer "+token}});
- if(!me.ok)return fail(`<h2>Your session has ended</h2><p>Log in again, then open the certificate from the Certificates section.</p><a href="/admin/">Go to admin login</a>`);
+ const admin=!!token&&(await fetch("/api/admin/me",{headers:{authorization:"Bearer "+token}}).then(r=>r.ok,()=>false));
  const content=await fetch("/api/content",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));applyContent(content);
  let c=null,draft=false;
- try{const p=JSON.parse(sessionStorage.getItem("lrt-cert-preview")||"null");if(p&&String(p.no).toUpperCase()==no.toUpperCase()){c=p;draft=!!p._draft}}catch{}
+ if(admin)try{const p=JSON.parse(sessionStorage.getItem("lrt-cert-preview")||"null");if(p&&String(p.no).toUpperCase()==no.toUpperCase()){c=p;draft=!!p._draft}}catch{}
  const saved=CERTS.find(x=>String(x.no).toUpperCase()==no.toUpperCase());
  if(!c)c=saved;
- if(!c)return fail(`<h2>Certificate not found</h2><p>No saved certificate has the number <b>${esc(no)}</b>.</p><a href="/admin/">Back to admin</a>`);
+ if(!admin){const a=$('#tb a[href="/admin/"]');if(a){a.href="/";a.textContent="L R Technology website"}}
+ if(!c||(!admin&&c.status!="Valid"))return fail(`<h2>Certificate not found</h2><p>No valid certificate has the number <b>${esc(no)}</b>.</p><a href="/?cert=${encodeURIComponent(no)}#verify">Verify a certificate</a>`);
+ if(new URLSearchParams(location.search).get("embed")=="1"){$("#tb").style.display="none";$("#hint").style.display="none"}
  render(c,draft||!saved);
 }
 

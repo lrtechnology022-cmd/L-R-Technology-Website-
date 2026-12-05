@@ -74,5 +74,7 @@ function fmtLongDate(v){v=String(v||"").trim();const m=v.match(/^(\d{4})-(\d{2})
 function certDuration(a,b){const p=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")?new Date(s+"T00:00:00Z"):null,s=p(a),e=p(b);if(!s||!e||e<s)return "";
  const days=Math.round((e-s)/864e5)+1,n=new Date(e);n.setUTCDate(n.getUTCDate()+1);
  const months=(n.getUTCFullYear()-s.getUTCFullYear())*12+n.getUTCMonth()-s.getUTCMonth();
- if(months>=1&&n.getUTCDate()==s.getUTCDate())return months==1?"1 month":months+" months";
+ const ym=m=>{const y=Math.floor(m/12),mo=m%12,pl=(k,w)=>k+" "+w+(k>1?"s":"");return [y?pl(y,"year"):"",mo?pl(mo,"month"):""].filter(Boolean).join(" ")};
+ if(months>=1&&n.getUTCDate()==s.getUTCDate())return ym(months);
+ if(days>=60){let m=months-(n.getUTCDate()<s.getUTCDate()?1:0);const x=new Date(s);x.setUTCMonth(x.getUTCMonth()+m);if((n-x)/864e5>=15)m++;return ym(m)}
  if(days%7==0)return days==7?"1 week":days/7+" weeks";return days==1?"1 day":days+" days"}

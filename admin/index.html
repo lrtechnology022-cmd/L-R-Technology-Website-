@@ -189,16 +189,16 @@ const si=n=>`<span class="si"><svg viewBox="0 0 24 24" aria-hidden="true"><path 
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const ICONS=["users","hand","brief","tick","chart","server","share","headset","pin","clipboard","layers","cpu","code","web","app","cart","msg","sms","mail","phone","globe","search","target","shield","zap","building","calendar","dash","file","book","laptop","trend","award","truck","video","camera","tool","workflow","palette","cap","user","bell","mega"];
-const DOMAINS=INTERN.map(x=>x.t);
+const DOMAINS=INTERN.map(x=>x.t),WX="Work Experience",CDOMAINS=[...DOMAINS,WX];
 /* Field: [key, label, type, required, options/placeholder] */
 const SCH={
 team:{label:"Team members",icon:"users",desc:"People shown in the Our Team section.",title:m=>m.n||"New member",sub:m=>m.r,thumb:m=>m.ph,blank:{n:"",r:"",b:"",ph:"",li:"",em:""},
  fields:[["n","Full name","text",1],["r","Role / designation","text",1],["ph","Photo","image"],["b","Short bio","area"],["li","LinkedIn profile URL","url"],["em","Email","email"]]},
 vac:{label:"Job openings",icon:"brief",desc:"Vacancies on the Career → Our Openings page. Remove all to show “no openings right now”.",title:v=>v.t||"New opening",sub:v=>[v.l,v.y].filter(Boolean).join(" · "),blank:{t:"",d:"",l:"",y:"Full Time",q:"",k:"",b:""},
  fields:[["t","Job title","text",1],["d","Department","text"],["l","Location","text"],["y","Employment type","select",0,["Full Time","Part Time","Contract","Internship","Remote"]],["q","Qualifications","area"],["k","Skills","area"],["b","Description","area"]]},
-certs:{label:"Certificates",icon:"award",desc:"Internship certificates that can be checked on Career → Internship → Verify Certificate. Only “Valid” ones verify. Numbers are generated automatically for each domain.",title:c=>c.no||"New certificate",sub:c=>[c.name,c.domain,c.status].filter(Boolean).join(" · "),blank:{no:"",name:"",domain:DOMAINS[0],org:"L R Technology Services Pvt. Ltd.",duration:"",date:"",status:"Valid"},search:true,
- onNew:()=>{const d=cdf!="All"&&DOMAINS.includes(cdf)?cdf:DOMAINS[0];return {domain:d,no:nextCertNo(d),date:todayISO2()}},
- fields:[["no","Certificate number (automatic)","auto",1],["name","Candidate name","text",1],["domain","Internship domain","select",0,DOMAINS],["org","Organization","text"],["start","Internship start date","date"],["end","Internship end date","date"],["duration","Duration (filled in from the dates)","text",0,"e.g. 2 months"],["date","Certificate issue date","date"],["status","Status","select",0,["Valid","Revoked"]]],
+certs:{label:"Certificates",icon:"award",desc:"Internship and work experience certificates that can be checked on Career → Internship → Verify Certificate. Choose “Work Experience” as the type for employees. Only “Valid” ones verify. Numbers are generated automatically for each domain.",title:c=>c.no||"New certificate",sub:c=>[c.name,c.domain,c.status].filter(Boolean).join(" · "),blank:{no:"",name:"",domain:DOMAINS[0],org:"L R Technology Services Pvt. Ltd.",duration:"",date:"",status:"Valid"},search:true,
+ onNew:()=>{const d=cdf!="All"&&CDOMAINS.includes(cdf)?cdf:DOMAINS[0];return {domain:d,no:nextCertNo(d),date:todayISO2()}},
+ fields:[["no","Certificate number (automatic)","auto",1],["name","Candidate name","text",1],["domain","Certificate type / internship domain","select",0,CDOMAINS],["org","Organization","text"],["desg","Designation","text",0,"e.g. Software Developer"],["dept","Department","text",0,"e.g. Technology"],["start","Start date (joining date)","date"],["end","End date (last working day)","date"],["duration","Duration (filled in from the dates)","text",0,"e.g. 2 months"],["date","Certificate issue date","date"],["status","Status","select",0,["Valid","Revoked"]]],
  extra:(c,i)=>`<div class="acts f"><button type="button" class="btn b1 sm" data-cview="${i}">View / print certificate</button><small style="color:var(--muted);align-self:center">Opens a printable A4 certificate with a QR code. Save first so the QR code verifies.</small></div>`},
 logos:{label:"Client logos",icon:"building",desc:"Logos in the “Trusted by our clients” strip.",title:c=>c.n||"New client",thumb:c=>c.logo,blank:{n:"",logo:""},
  fields:[["n","Client name","text",1],["logo","Logo","image"]]},
@@ -212,7 +212,9 @@ impact:{label:"Impact figures",icon:"chart",desc:"Numbers above the election pro
 let TOKEN=sessionStorage.getItem("lrt-admin")||"",SAVED={},DATA={},cur="crm",openIdx=new Set(),q="",cdf="All";
 
 /* ---------- Certificate numbers: LRT-<domain code>-<year>-<0001>, counted per domain per year ---------- */
-const DCODE={"Web Development":"WD","App Development":"AD","Software Development":"SD","Digital Marketing":"DM","Graphic Design":"GD","Election Management":"EM","HR & Operations":"HR","Project Management":"PM","Business Development":"BD"};
+const DCODE={"Web Development":"WD","App Development":"AD","Software Development":"SD","Digital Marketing":"DM","Graphic Design":"GD","Election Management":"EM","HR & Operations":"HR","Project Management":"PM","Business Development":"BD","Work Experience":"EX"};
+/* Designation and department are only for work experience certificates. */
+function certVis(){if(cur!="certs")return;pane.querySelectorAll(".it[data-row]").forEach(r=>{const it=DATA.certs[+r.dataset.row],wx=!!it&&it.domain==WX;r.querySelectorAll("[data-k=desg],[data-k=dept]").forEach(x=>{const l=x.closest("label");if(l)l.hidden=!wx})})}
 const todayISO2=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const todayIN=()=>new Date().toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
 const savedCertNos=()=>new Set(JSON.parse(SAVED.certs||"[]").map(c=>String(c.no).trim().toUpperCase()));
@@ -268,20 +270,21 @@ function render(){const p=$("#pane");
   $("#pwf").addEventListener("submit",async e=>{e.preventDefault();const m=$("#pm");m.className="msg";if($("#pn").value!=$("#pn2").value){m.className="msg bad";m.textContent="The new passwords do not match.";return}
   try{await api("password",{method:"POST",body:JSON.stringify({current:$("#pc").value,next:$("#pn").value})});logout();$("#lm").className="msg good";$("#lm").textContent="Password changed. Please log in with your new password."}catch(err){m.className="msg bad";m.textContent=err.message}});return}
  const s=SCH[cur],list=DATA[cur];
- const isC=cur=="certs";if(isC&&cdf!="All"&&!DOMAINS.includes(cdf))cdf="All";
+ const isC=cur=="certs";if(isC&&cdf!="All"&&!CDOMAINS.includes(cdf))cdf="All";
  const shown=list.map((it,i)=>[it,i]).filter(([it])=>(!isC||cdf=="All"||it.domain==cdf)&&(!q||JSON.stringify(it).toLowerCase().includes(q.toLowerCase())));
- const tabs=isC?`<div class="chips2">${["All",...DOMAINS].map(d=>{const n=d=="All"?list.length:list.filter(c=>c.domain==d).length;return `<button type="button" data-cdf="${esc(d)}" class="${cdf==d?"on":""}">${esc(d)}${d=="All"?"":` · ${DCODE[d]||""}`} (${n})</button>`}).join("")}</div>`:"";
+ const tabs=isC?`<div class="chips2">${["All",...CDOMAINS].map(d=>{const n=d=="All"?list.length:list.filter(c=>c.domain==d).length;return `<button type="button" data-cdf="${esc(d)}" class="${cdf==d?"on":""}">${esc(d)}${d=="All"?"":` · ${DCODE[d]||""}`} (${n})</button>`}).join("")}</div>`:"";
  p.innerHTML=`<div class="ph"><div><h2>${s.label}</h2><p>${s.desc}</p></div><div class="tools">${s.search?`<input type="search" id="q" placeholder="Search…" value="${esc(q)}">`:""}<button class="btn b3 sm" type="button" id="add">${si("plus")} Add new</button></div></div>${tabs}
  ${list.length?`<div class="items">${shown.map(([it,i])=>`<div class="it${openIdx.has(i)?" open":""}" data-row="${i}"><div class="ih" data-tog="${i}">${s.thumb?(s.thumb(it)?`<img class="th" src="${esc(s.thumb(it))}" alt="" onerror="this.style.visibility=&quot;hidden&quot;">`:`<span class="th"></span>`):""}<span class="nm">${esc(s.title(it))}${s.sub&&s.sub(it)?`<small>${esc(s.sub(it))}</small>`:""}</span><button type="button" class="ib2" data-mv="${i}" data-d="-1" aria-label="Move up"${i==0?" disabled":""}>${si("up")}</button><button type="button" class="ib2" data-mv="${i}" data-d="1" aria-label="Move down"${i==list.length-1?" disabled":""}>${si("down")}</button><button type="button" class="ib2 del" data-del="${i}" aria-label="Delete">${si("trash")}</button></div><div class="ibd">${s.fields.map(f=>fieldHTML(f,it[f[0]],i)).join("")}${s.extra?s.extra(it,i):""}</div></div>`).join("")||`<div class="empty">No matches.</div>`}</div>`:`<div class="empty">Nothing here yet. Click <b>Add new</b> to create the first one.</div>`}`;
  const qi=$("#q");if(qi){qi.oninput=()=>{q=qi.value;render();const n=$("#q");n.focus();n.setSelectionRange(n.value.length,n.value.length)}}
  p.querySelectorAll("[data-cdf]").forEach(b=>b.onclick=()=>{cdf=b.dataset.cdf;openIdx=new Set();render()});
  $("#add").onclick=()=>{DATA[cur].unshift({...s.blank,...(s.onNew?s.onNew():{})});openIdx=new Set([0]);q="";side();render();const f=$("#pane .it input,#pane .it textarea");f&&f.focus()};
- side()}
+ certVis();side()}
 
 /* ---------- Editing ---------- */
 const pane=$("#pane");
 pane.addEventListener("input",e=>{const t=e.target;if(t.dataset.i==null||t.dataset.up!=null)return;const it=DATA[cur][+t.dataset.i];it[t.dataset.k]=t.type=="checkbox"?t.checked:t.value;
  if(cur=="certs"&&t.dataset.k=="domain"&&!savedCertNos().has(String(it.no).trim().toUpperCase())){it.no=nextCertNo(it.domain,it);const a=pane.querySelector(`[data-auto="${t.dataset.i}"]`);if(a)a.value=it.no}
+ if(cur=="certs"&&t.dataset.k=="domain")certVis();
  if(cur=="certs"&&(t.dataset.k=="start"||t.dataset.k=="end")){const du=certDuration(it.start,it.end);if(du){it.duration=du;const x=pane.querySelector(`[data-i="${t.dataset.i}"][data-k="duration"]`);if(x)x.value=du}}
  const row=t.closest(".it"),s=SCH[cur];if(row){row.querySelector(".nm").innerHTML=esc(s.title(it))+(s.sub&&s.sub(it)?`<small>${esc(s.sub(it))}</small>`:"")}side()});
 pane.addEventListener("change",e=>{const t=e.target;if(t.type=="checkbox"&&t.dataset.i!=null){DATA[cur][+t.dataset.i][t.dataset.k]=t.checked;side()}if(t.dataset.up!=null)upload(t)});
@@ -330,7 +333,7 @@ function appCard(x,a){const d=x.data,op=aopen==x.id;
  const head=`<div class="ih" data-atog="${esc(x.id)}"><span class="nm">${esc(d.name)}${a.sub(d)?`<small>${esc(a.sub(d))}</small>`:""}</span><span class="dt">${fmtDate(x.created)}</span><span class="st st-${x.status}">${x.status}</span></div>`;
  if(!op)return `<div class="it">${head}</div>`;
  const meta=`<div class="meta">${esc(x.source||"")} · received ${fmtDate(x.created)}${x.updated?" · updated "+fmtDate(x.updated):""}${contactLinks(d)?`<div class="lnk">${contactLinks(d)}</div>`:""}</div>`;
- const acts=`<div class="acts"><button class="btn b3 sm" type="button" data-asave="${esc(x.id)}">Save changes</button>${cur=="internship"?`<button class="btn b1 sm" type="button" data-acert="${esc(x.id)}">${si("award2")} Issue certificate</button>`:""}<button class="btn b4 sm" type="button" data-adel="${esc(x.id)}" style="margin-left:auto;color:#ef4444">${si("trash")} Delete</button></div>`;
+ const acts=`<div class="acts"><button class="btn b3 sm" type="button" data-asave="${esc(x.id)}">Save changes</button>${cur=="internship"||cur=="job"?`<button class="btn b1 sm" type="button" data-acert="${esc(x.id)}">${si("award2")} ${cur=="job"?"Issue work experience certificate":"Issue certificate"}</button>`:""}<button class="btn b4 sm" type="button" data-adel="${esc(x.id)}" style="margin-left:auto;color:#ef4444">${si("trash")} Delete</button></div>`;
  return `<div class="it open">${head}<div class="ibd" data-card="${esc(x.id)}">${meta}${a.fields.map(f=>afield(f,d[f[0]])).join("")}<label>Status<select name="_status">${a.statuses.map(s=>`<option${s==x.status?" selected":""}>${s}</option>`).join("")}</select></label><label class="f">Notes (only visible to admins)<textarea name="_notes" rows="3">${esc(x.notes||"")}</textarea></label>${acts}</div></div>`}
 function renderApps(){const a=APPS[cur],list=AP[cur],p=$("#pane");
  const top=`<div class="ph"><div><h2>${a.label}</h2><p>${a.desc}</p></div>${list?`<div class="tools"><input type="search" id="aq" placeholder="Search name, phone, college…" value="${esc(aq)}"><button class="btn b4 sm" type="button" id="acsv">${si("dl")} Export CSV</button><button class="btn b4 sm" type="button" id="aref">Refresh</button><button class="btn b3 sm" type="button" id="aadd">${si("plus")} Add ${a.one}</button></div>`:""}</div>`;
@@ -358,8 +361,8 @@ pane.addEventListener("click",async e=>{if(!APPS[cur])return;const t=e.target;
   try{await api("apps",{method:"DELETE",body:JSON.stringify({id})});AP[cur]=AP[cur].filter(y=>y.id!=id);aopen=null;renderApps();toast("Deleted.")}catch(err){toast(err.message,1)}return}
  const ct=t.closest("[data-acert]");if(ct){const x=AP[cur].find(y=>y.id==ct.dataset.acert),d=x.data;
   if(DATA.certs.some(c=>String(c.name).trim().toLowerCase()==d.name.trim().toLowerCase())&&!confirm(d.name+" already has a certificate. Create another one?"))return;
-  const dom=DOMAINS.includes(d.domain)?d.domain:DOMAINS[0],no=nextCertNo(dom);
-  DATA.certs.unshift({no,name:d.name,domain:dom,org:"L R Technology Services Pvt. Ltd.",start:"",end:"",duration:"",date:todayISO2(),status:"Valid"});
+  const dom=cur=="job"?WX:DOMAINS.includes(d.domain)?d.domain:DOMAINS[0],no=nextCertNo(dom);
+  DATA.certs.unshift({no,name:d.name,domain:dom,org:"L R Technology Services Pvt. Ltd.",desg:cur=="job"?d.pos||"":"",dept:"",start:"",end:"",duration:"",date:todayISO2(),status:"Valid"});
   cur="certs";cdf="All";openIdx=new Set([0]);q="";render();scrollTo(0,0);toast("Certificate "+no+" drafted. Add the start and end dates, then click “Save and publish”.")}});
 function exportCSV(t){const a=APPS[t],rows=[["Received","Status",...a.fields.map(f=>f[1]),"Notes","Source"]];
  (AP[t]||[]).forEach(x=>rows.push([fmtDate(x.created),x.status,...a.fields.map(f=>x.data[f[0]]||""),x.notes||"",x.source||""]));

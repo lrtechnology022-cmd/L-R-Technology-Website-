@@ -87,9 +87,10 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;col
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-const ICON={code:"M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14",app:"M7 2h10v20H7zM11 18h2",laptop:"M5 5h14v10H5zM2 19h20",trend:"M3 17l6-6 4 4 8-8M15 7h6v6",palette:"M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.3-.5-1.4.3-2.7 1.8-2.7H18a3 3 0 0 0 3-3c0-5-4-10-9-10zM7.5 11h.01M10 7.5h.01M15 8h.01",clipboard:"M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-5.6",layers:"M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",hand:"M3 12l4-4 5 2 5-2 4 4-8 8zM12 10l-3 4",award:"M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14L7 21l5-3 5 3-1.5-7"};
+const ICON={brief:"M3 8h18v12H3zM9 8V5h6v3M3 13h18",code:"M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14",app:"M7 2h10v20H7zM11 18h2",laptop:"M5 5h14v10H5zM2 19h20",trend:"M3 17l6-6 4 4 8-8M15 7h6v6",palette:"M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2.3-.5-1.4.3-2.7 1.8-2.7H18a3 3 0 0 0 3-3c0-5-4-10-9-10zM7.5 11h.01M10 7.5h.01M15 8h.01",clipboard:"M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-5.6",layers:"M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",hand:"M3 12l4-4 5 2 5-2 4 4-8 8zM12 10l-3 4",award:"M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14L7 21l5-3 5 3-1.5-7"};
 /* Domain-wise design: accent colours, icon and the work described on the certificate. */
 const THEME={
+"Work Experience":{ac:"#1e3a8a",ac2:"#b8892d",icon:"brief",work:""},
 "Web Development":{ac:"#2563eb",ac2:"#06b6d4",icon:"code",work:"building responsive websites with HTML, CSS and JavaScript, along with UI/UX basics, version control, testing and deployment"},
 "App Development":{ac:"#7c3aed",ac2:"#a855f7",icon:"app",work:"designing and building mobile app screens, integrating APIs, and testing and publishing applications"},
 "Software Development":{ac:"#4338ca",ac2:"#3b82f6",icon:"laptop",work:"programming, software logic, database design, APIs, testing, debugging and version control"},
@@ -121,7 +122,7 @@ async function boot(){
 function seal(t){const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=i%2?46:50;pts.push((60+r*Math.cos(a)).toFixed(2)+","+(60+r*Math.sin(a)).toFixed(2))}
  return `<svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.ac}"/><stop offset="1" stop-color="${t.ac2}"/></linearGradient><path id="sp" d="M60 60m-33 0a33 33 0 1 1 66 0a33 33 0 1 1-66 0"/></defs>
  <polygon points="${pts.join(" ")}" fill="url(#sg)"/><circle cx="60" cy="60" r="42" fill="#0a1a3b"/><circle cx="60" cy="60" r="39.5" fill="none" stroke="#e8c77a" stroke-width="1"/>
- <text font-family="Plus Jakarta Sans,sans-serif" font-size="7" font-weight="800" fill="#fff"><textPath href="#sp" startOffset="0" textLength="203" lengthAdjust="spacing">L R TECHNOLOGY • CERTIFIED INTERNSHIP •</textPath></text>
+ <text font-family="Plus Jakarta Sans,sans-serif" font-size="7" font-weight="800" fill="#fff"><textPath href="#sp" startOffset="0" textLength="203" lengthAdjust="spacing">L R TECHNOLOGY • ${t.sealText||"CERTIFIED INTERNSHIP"} •</textPath></text>
  <circle cx="60" cy="60" r="22" fill="#fff"/><image href="/assets/logo-mark.svg" x="44" y="45" width="32" height="30"/></svg>`}
 
 function bg(t){return `<svg class="bg" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true"><defs>
@@ -137,6 +138,7 @@ function render(c,draft){
  const director=CERT_SETTINGS.sigName||(TEAM.find(m=>/director/i.test(m.r))||{}).n||"",sigTitle=CERT_SETTINGS.sigTitle||"Director",sigImg=CERT_SETTINGS.sigImg||"";
  const url=location.origin+"/?cert="+encodeURIComponent(c.no)+"#verify";
  const q=qrcode(0,"M");q.addData(url);q.make();
+ const wx=c.domain=="Work Experience";if(wx)t.sealText="WORK EXPERIENCE";$("#tb b").textContent=wx?"Work experience certificate":"Internship certificate";
  const dur=String(c.duration||certDuration(c.start,c.end)||"").trim(),from=fmtLongDate(c.start),to=fmtLongDate(c.end);
  document.title=`Certificate ${c.no} – ${c.name} | L R Technology`;
  $("#tbn").textContent=`${c.no} · ${c.name}${draft?" · not saved yet":""}`;
@@ -146,11 +148,12 @@ function render(c,draft){
  <div class="body">
   <div class="hd"><img src="/assets/logo-dark.svg" alt="L R Technology, Sharing Your Vision"><div class="co"><b>L R TECHNOLOGY SERVICES PVT. LTD.</b><span>SHARING YOUR VISION</span><small>www.lrtechnology.in · info@lrtechnology.in · +91 94394 98790</small></div></div>
   <div class="ttl">CERTIFICATE</div>
-  <div class="rib">OF INTERNSHIP COMPLETION</div>
-  <div class="pre">This is proudly presented to</div>
+  <div class="rib">${wx?"OF WORK EXPERIENCE":"OF INTERNSHIP COMPLETION"}</div>
+  <div class="pre">${wx?"This is to certify that":"This is proudly presented to"}</div>
   <div class="nm">${esc(c.name)}</div>
-  <p class="txt">for successfully completing an internship in <span class="hl">${esc(c.domain||"our internship program")}</span> at <span class="hl co">${esc(c.org||"L R Technology Services Pvt. Ltd.")}</span>${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}.`:dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
-  <span class="dom"><i><svg viewBox="0 0 24 24"><path d="${ICON[t.icon]}"/></svg></i>${esc(c.domain||"Internship")} Internship</span>
+  ${wx?`<p class="txt">has worked with <span class="hl co">${esc(c.org||"L R Technology Services Pvt. Ltd.")}</span>${c.desg?` as <span class="hl">${esc(c.desg)}</span>`:""}${c.dept?` in the <b>${esc(c.dept)}</b> department`:""}${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}`:dur?`, for a period of <b>${esc(dur)}</b>`:""}. During this period, we found them sincere, hardworking and dependable, with good conduct and a professional attitude towards their responsibilities. We thank them for their contribution and wish them every success in their future career.</p>`:`<p class="txt">for successfully completing an internship in <span class="hl">${esc(c.domain||"our internship program")}</span> at <span class="hl co">${esc(c.org||"L R Technology Services Pvt. Ltd.")}</span>${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}.`:dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
+`}
+  <span class="dom"><i><svg viewBox="0 0 24 24"><path d="${ICON[t.icon]}"/></svg></i>${wx?"Work Experience"+(c.desg?" · "+esc(c.desg):""):esc(c.domain||"Internship")+" Internship"}</span>
   <div class="ft">
    <div class="sig"><div class="ln">${sigImg?`<img src="${esc(sigImg)}" alt="Signature">`:""}</div><b>${esc(director||"Authorised Signatory")}</b>${esc(director?sigTitle:"L R Technology Services Pvt. Ltd.")}</div>
    ${seal(t)}

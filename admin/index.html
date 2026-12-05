@@ -181,6 +181,7 @@ body{background:var(--alt);min-height:100vh}
 <script src="/js/data.js"></script>
 <script src="/js/vendor/qrcode.js"></script>
 <script src="/js/docview.js"></script>
+<link rel="stylesheet" href="/admin/crm.css">
 <script>
 /* ---------- Setup ---------- */
 const ICO={mail:"M4 6h16v12H4zM4 7l8 6 8-6",card:"M3 6h18v12H3zM3 10h18M7 15h4",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a6 6 0 0 0-4-5.6",brief:"M3 8h18v12H3zM9 8V5h6v3M3 13h18",award:"M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14L7 21l5-3 5 3-1.5-7",building:"M5 21V4h9v17M14 9h5v12M8 8h2M8 12h2M8 16h2M3 21h18",layers:"M12 3l9 5-9 5-9-5zM3 13l9 5 9-5",clipboard:"M9 3h6v4H9zM7 5H5v16h14V5h-2M9 12h6M9 16h4",chart:"M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-9",lock:"M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",up:"M12 19V5M6 11l6-6 6 6",down:"M12 5v14M6 13l6 6 6-6",trash:"M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",plus:"M12 5v14M5 12h14",chev:"M9 6l6 6-6 6"};
@@ -208,7 +209,7 @@ clients:{label:"Election projects",icon:"clipboard",desc:"“Success and impact 
 impact:{label:"Impact figures",icon:"chart",desc:"Numbers above the election project cards. Use verified figures only; the strip is hidden when empty.",title:k=>(k.v||"")+" "+(k.l||"")||"New figure",blank:{v:"",l:""},
  fields:[["v","Value","text",1,"e.g. 120+"],["l","Label","text",1,"e.g. Field staff deployed"]]}};
 
-let TOKEN=sessionStorage.getItem("lrt-admin")||"",SAVED={},DATA={},cur="internship",openIdx=new Set(),q="",cdf="All";
+let TOKEN=sessionStorage.getItem("lrt-admin")||"",SAVED={},DATA={},cur="crm",openIdx=new Set(),q="",cdf="All";
 
 /* ---------- Certificate numbers: LRT-<domain code>-<year>-<0001>, counted per domain per year ---------- */
 const DCODE={"Web Development":"WD","App Development":"AD","Software Development":"SD","Digital Marketing":"DM","Graphic Design":"GD","Election Management":"EM","HR & Operations":"HR","Project Management":"PM","Business Development":"BD"};
@@ -238,13 +239,13 @@ $("#lo").onclick=()=>{if(dirty()&&!confirm("You have unsaved changes. Log out an
 async function enter(user){
  const c=await fetch("/api/content",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));applyContent(c);
  for(const k in SCH){SAVED[k]=JSON.stringify(CMS[k].get());DATA[k]=JSON.parse(SAVED[k])}
- $("#who").textContent="Signed in as "+user;$("#login").hidden=true;$("#app").hidden=false;side();render();Object.keys(APPS).forEach(t=>loadApps(t))}
+ $("#who").textContent="Signed in as "+user;$("#login").hidden=true;$("#app").hidden=false;side();render();Object.keys(APPS).forEach(t=>loadApps(t));if(window.crmLoad)crmLoad()}
 
 /* ---------- Layout ---------- */
 const dirty=k=>k?JSON.stringify(DATA[k])!==SAVED[k]:Object.keys(SCH).some(x=>JSON.stringify(DATA[x])!==SAVED[x]);
-function side(){$("#side").innerHTML=`<div class="sg">Applications</div>`+Object.entries(APPS).map(([k,a])=>{const n=AP[k]?AP[k].filter(x=>x.status=="New").length:0;return `<button type="button" data-k="${k}" class="${cur==k?"on":""}">${si(a.icon)}${a.label}<span class="ct">${AP[k]?AP[k].length:"…"}${n?` <b class="nw">${n} new</b>`:""}</span></button>`}).join("")+`<hr><div class="sg">Website content</div>`+Object.entries(SCH).map(([k,s])=>`<button type="button" data-k="${k}" class="${cur==k?"on":""}">${si(s.icon)}${s.label}<span class="ct">${DATA[k].length}${dirty(k)?" •":""}</span></button>`).join("")+`<button type="button" data-k="certset" class="${cur=="certset"?"on":""}">${si("award")}Certificate signature</button><hr><div class="sg">Billing</div><button type="button" data-k="quotes" class="${cur=="quotes"?"on":""}">${si("clipboard")}Quotations<span class="ct">${DOCS?DOCS.filter(x=>x.type=="quotation").length:""}</span></button><button type="button" data-k="invoices" class="${cur=="invoices"?"on":""}">${si("card")}Invoices<span class="ct">${DOCS?DOCS.filter(x=>x.type=="invoice").length:""}</span></button><button type="button" data-k="billset" class="${cur=="billset"?"on":""}">${si("building")}Billing settings</button><hr><div class="sg">Payments</div><button type="button" data-k="payments" class="${cur=="payments"?"on":""}">${si("card")}Payments received<span class="ct">${PAYS?PAYS.filter(x=>x.status=="Paid").length:""}</span></button><button type="button" data-k="paygw" class="${cur=="paygw"?"on":""}">${si("lock")}Payment gateway</button><hr><button type="button" data-k="settings" class="${cur=="settings"?"on":""}">${si("lock")}Change password</button>`;
+function side(){$("#side").innerHTML=(window.crmSide?crmSide():"")+`<div class="sg">Applications</div>`+Object.entries(APPS).map(([k,a])=>{const n=AP[k]?AP[k].filter(x=>x.status=="New").length:0;return `<button type="button" data-k="${k}" class="${cur==k?"on":""}">${si(a.icon)}${a.label}<span class="ct">${AP[k]?AP[k].length:"…"}${n?` <b class="nw">${n} new</b>`:""}</span></button>`}).join("")+`<hr><div class="sg">Website content</div>`+Object.entries(SCH).map(([k,s])=>`<button type="button" data-k="${k}" class="${cur==k?"on":""}">${si(s.icon)}${s.label}<span class="ct">${DATA[k].length}${dirty(k)?" •":""}</span></button>`).join("")+`<button type="button" data-k="certset" class="${cur=="certset"?"on":""}">${si("award")}Certificate signature</button><hr><div class="sg">Billing</div><button type="button" data-k="quotes" class="${cur=="quotes"?"on":""}">${si("clipboard")}Quotations<span class="ct">${DOCS?DOCS.filter(x=>x.type=="quotation").length:""}</span></button><button type="button" data-k="invoices" class="${cur=="invoices"?"on":""}">${si("card")}Invoices<span class="ct">${DOCS?DOCS.filter(x=>x.type=="invoice").length:""}</span></button><button type="button" data-k="billset" class="${cur=="billset"?"on":""}">${si("building")}Billing settings</button><hr><div class="sg">Payments</div><button type="button" data-k="payments" class="${cur=="payments"?"on":""}">${si("card")}Payments received<span class="ct">${PAYS?PAYS.filter(x=>x.status=="Paid").length:""}</span></button><button type="button" data-k="paygw" class="${cur=="paygw"?"on":""}">${si("lock")}Payment gateway</button><hr><button type="button" data-k="settings" class="${cur=="settings"?"on":""}">${si("lock")}Change password</button>`;
  $("#bar").classList.toggle("on",!!SCH[cur]&&dirty(cur))}
-$("#side").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;if(DED&&dirtyDoc()&&!confirm("Leave this document without saving your changes?"))return;DED=null;if(SCH[cur]){if(dirty(cur)&&!confirm("You have unsaved changes in "+SCH[cur].label+". Leave without saving?"))return;DATA[cur]=JSON.parse(SAVED[cur])}cur=b.dataset.k;openIdx=new Set();q="";aq="";afl="All";aopen=null;adding=false;side();render();scrollTo(0,0)});
+$("#side").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;if(window.crmLeave&&!crmLeave())return;if(DED&&dirtyDoc()&&!confirm("Leave this document without saving your changes?"))return;DED=null;if(SCH[cur]){if(dirty(cur)&&!confirm("You have unsaved changes in "+SCH[cur].label+". Leave without saving?"))return;DATA[cur]=JSON.parse(SAVED[cur])}cur=b.dataset.k;openIdx=new Set();q="";aq="";afl="All";aopen=null;adding=false;side();render();scrollTo(0,0)});
 
 function fieldHTML(f,v,i){const[k,l,t,r,o]=f,id=`f-${i}-${k}`,req=r?" required":"",ph=typeof o=="string"?` placeholder="${esc(o)}"`:"";
  if(t=="area")return `<label class="f" for="${id}">${l}${r?" *":""}<textarea id="${id}" data-i="${i}" data-k="${k}" rows="3"${req}${ph}>${esc(v)}</textarea></label>`;
@@ -255,6 +256,7 @@ function fieldHTML(f,v,i){const[k,l,t,r,o]=f,id=`f-${i}-${k}`,req=r?" required":
  return `<label class="${t=="url"?"f":""}" for="${id}">${l}${r?" *":""}<input id="${id}" type="${t}" data-i="${i}" data-k="${k}" value="${esc(v)}"${req}${ph}></label>`}
 
 function render(){const p=$("#pane");
+ if(window.crmRender&&crmRender()){side();return}
  if(APPS[cur]){renderApps();side();return}
  if(cur=="certset"){SIG=null;renderSig();side();return}
  if(cur=="payments"){renderPayments();side();return}
@@ -561,5 +563,6 @@ addEventListener("beforeunload",e=>{if(TOKEN&&dirty()){e.preventDefault();e.retu
 /* ---------- Resume session ---------- */
 if(TOKEN)api("me").then(d=>enter(d.user)).catch(()=>{});
 </script>
+<script src="/admin/crm.js"></script>
 </body>
 </html>

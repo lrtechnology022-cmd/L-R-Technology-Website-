@@ -5,6 +5,10 @@ import {
   APP_FIELDS, APP_STATUSES, cleanApp, newAppId, payStore, getPayConfig, sealSecret, openSecret, payMode, PAY_DEFAULTS,
   docStore, cleanDoc, fyOf, listDocs, BILL_DEFAULTS,
 } from "../lib/auth.mjs";
+import {
+  CRM_STAGES, cleanContact, newContact, getContact, listContacts, findByPhone, saveContact, deleteContact, addAct,
+  upsertLead, normPhone, getMsgConfig, seal, reveal, personalise, sendWhatsApp, sendSMS,
+} from "../lib/crm.mjs";
 
 export const config = { path: "/api/admin/*" };
 
@@ -182,6 +186,8 @@ export default async (req, context) => {
     }
   }
 
+  if (action.startsWith("crm") || action.startsWith("messaging")) return handleCrm(req, action);
+
   if (action === "payments" && req.method === "GET") {
     const ps = payStore();
     const { blobs } = await ps.list();
@@ -246,5 +252,181 @@ async function handleApps(req) {
     return json({ ok: true });
   }
 
+  return json({ error: "Not found." }, 404);
+}
+
+// ---------- CRM: customers and leads, WhatsApp and SMS ----------
+async function handleCrm(req, action) {
+  const b = req.method === "GET" ? {} : await req.json().catch(() => ({}));
+
+  if (action === "crm" && req.method === "GET") return json({ items: await listContacts(), stages: CRM_STAGES });
+  if (action === "crm-one" && req.method === "GET") {
+    const c = await getContact(new URL(req.url).searchParams.get("id"));
+    return c ? json({ item: c }) : json({ error: "Contact not found." }, 404);
+  }
+
+  if (action === "crm" && req.method === "POST") {
+    const data = cleanContact(b.contact || {});
+    if (!data.name) return json({ error: "Please enter a name." }, 400);
+    if (data.phone && !normPhone(data.phone)) return json({ error: "The mobile number does not look right." }, 400);
+    const dup = data.phone ? await findByPhone(data.phone) : null;
+    if (dup) return json({ error: `${dup.name} already has this number.`, id: dup.id }, 409);
+    const c = newContact(data, "Other");
+    addAct(c, "system", "Added to CRM" + (data.source ? " · source: " + data.source : ""));
+    return json({ item: await saveContact(c) });
+  }
+
+  if (action === "crm-import" && req.method === "POST") {
+    // Bring website enquiries and quotation / invoice clients into the CRM (matched by mobile number).
+    const apps = appsStore();
+    const { blobs } = await apps.list({ prefix: "contact/" });
+    const enq = (await Promise.all(blobs.map((x) => apps.get(x.key, { type: "json" })))).filter(Boolean);
+    const docs = (await listDocs()).filter((d) => !d.deleted);
+    const seen = new Set();
+    let added = 0, linked = 0;
+    const take = async (data, source, text) => {
+      const p = normPhone(data.phone);
+      if (!p || seen.has(p)) return;
+      seen.add(p);
+      const had = await findByPhone(p);
+      if (had) { linked++; return; }
+      await upsertLead(data, source, "system", text);
+      added++;
+    };
+    for (const e of enq) await take({ ...e.data, source: "Website" }, "Website", "Imported from contact enquiry: " + (e.data.service || e.data.msg || "").slice(0, 200));
+    for (const d of docs) {
+      const c = d.client || {};
+      await take({ name: c.name || c.company, company: c.company, phone: c.phone, email: c.email, address: c.address, gstin: c.gstin, stage: d.type === "invoice" || d.status === "Accepted" ? "Won" : "Proposal", source: "Existing client" }, "Existing client", `Imported from ${d.type} ${d.no}`);
+    }
+    return json({ added, existing: linked });
+  }
+
+  if (action === "crm-send" && req.method === "POST") {
+    const channel = b.channel === "sms" ? "sms" : "wa";
+    const ids = (Array.isArray(b.ids) ? b.ids : []).slice(0, 300);
+    if (!ids.length) return json({ error: "Choose at least one contact." }, 400);
+    const cfg = await getMsgConfig();
+    const results = [];
+    const one = async (id) => {
+      const c = await getContact(id);
+      if (!c) return results.push({ id, ok: false, error: "Contact not found." });
+      if (c.optOut) return results.push({ id, name: c.name, ok: false, error: "Opted out of messages." });
+      const vars = (Array.isArray(b.vars) ? b.vars : []).slice(0, 10).map((v) => personalise(v, c));
+      const text = personalise(b.text, c);
+      const r = channel === "wa"
+        ? await sendWhatsApp(cfg, c.phone, b.template ? { template: String(b.template).trim(), lang: b.lang || cfg.wa.tplLang, vars } : { text })
+        : await sendSMS(cfg, c.phone, { text, vars });
+      results.push({ id, name: c.name, ...r });
+      const label = channel === "wa" ? (b.template ? `Template “${b.template}”${vars.length ? ": " + vars.join(" | ") : ""}` : text) : text || vars.join(" | ");
+      addAct(c, channel === "wa" ? "wa-out" : "sms-out", label, { st: r.ok ? "sent" : "failed", mid: r.id || undefined, err: r.ok ? undefined : r.error });
+      await saveContact(c, c.phone);
+    };
+    for (let i = 0; i < ids.length; i += 5) await Promise.all(ids.slice(i, i + 5).map((id) => one(String(id))));
+    return json({ sent: results.filter((r) => r.ok).length, failed: results.filter((r) => !r.ok).length, results });
+  }
+
+  if (action === "messaging" && req.method === "GET") {
+    const c = await getMsgConfig(), w = c.wa, s = c.sms;
+    return json({
+      wa: { enabled: w.enabled, phoneId: w.phoneId, wabaId: w.wabaId, version: w.version, tplName: w.tplName, tplLang: w.tplLang, verifyToken: w.verifyToken, hasToken: !!w.token, hasAppSecret: !!w.appSecret, display: w.display || "" },
+      sms: { enabled: s.enabled, provider: s.provider, route: s.route, sender: s.sender, templateId: s.templateId, hasKey: !!s.key, hasUrl: !!s.url },
+    });
+  }
+
+  if (action === "messaging" && req.method === "PUT") {
+    const cur = await getMsgConfig(), wi = b.wa || {}, si = b.sms || {};
+    const w = { ...cur.wa }, s = { ...cur.sms };
+    if (b.wa) {
+    w.phoneId = String(wi.phoneId ?? w.phoneId).trim();
+    w.wabaId = String(wi.wabaId ?? w.wabaId).trim();
+    w.version = /^v\d{2}\.0$/.test(String(wi.version || "")) ? wi.version : w.version;
+    w.tplName = String(wi.tplName ?? w.tplName).trim().slice(0, 512);
+    w.tplLang = String(wi.tplLang ?? w.tplLang).trim().slice(0, 10) || "en";
+    if (w.phoneId && !/^\d{6,25}$/.test(w.phoneId)) return json({ error: "The Phone number ID is the long number from WhatsApp → API Setup (digits only), not your mobile number." }, 400);
+    if (w.wabaId && !/^\d{6,25}$/.test(w.wabaId)) return json({ error: "The WhatsApp Business Account ID should be digits only." }, 400);
+    const tok = String(wi.token || "").trim(), apps = String(wi.appSecret || "").trim();
+    if (tok) w.token = seal(tok);
+    if (apps) {
+      if (!/^[a-f0-9]{32}$/i.test(apps)) return json({ error: "The App secret should be 32 letters and numbers (Meta app → App settings → Basic)." }, 400);
+      w.appSecret = seal(apps);
+    }
+    w.enabled = !!wi.enabled;
+    if (w.enabled && (!w.phoneId || !w.token)) return json({ error: "Add the Phone number ID and access token before turning WhatsApp on." }, 400);
+    if (w.phoneId && w.token && (tok || w.phoneId !== cur.wa.phoneId)) {
+      const r = await fetch(`https://graph.facebook.com/${w.version}/${w.phoneId}?fields=display_phone_number,verified_name`, { headers: { authorization: "Bearer " + reveal(w.token) } }).catch(() => null);
+      if (!r) return json({ error: "Could not reach WhatsApp to check the details. Please try again." }, 502);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) return json({ error: "WhatsApp rejected these details: " + (d.error?.message || r.status) }, 400);
+      w.display = [d.verified_name, d.display_phone_number].filter(Boolean).join(" · ");
+    }
+    }
+    if (b.sms) {
+
+    s.provider = ["fast2sms", "msg91", "custom"].includes(si.provider) ? si.provider : s.provider;
+    s.route = si.route === "dlt" ? "dlt" : "q";
+    s.sender = String(si.sender ?? s.sender).trim().slice(0, 11);
+    s.templateId = String(si.templateId ?? s.templateId).trim().slice(0, 60);
+    const key = String(si.key || "").trim(), url = String(si.url || "").trim();
+    if (key) s.key = seal(key);
+    if (url) {
+      if (!/^https:\/\/[^\s]+$/i.test(url) || !url.includes("{phone") || !url.includes("{message}")) return json({ error: "The gateway URL must start with https:// and contain {phone} (or {phone10}) and {message}." }, 400);
+      s.url = seal(url);
+    }
+    s.enabled = !!si.enabled;
+    if (s.enabled) {
+      if (s.provider === "custom" && !s.url) return json({ error: "Add the gateway URL before turning SMS on." }, 400);
+      if (s.provider !== "custom" && !s.key) return json({ error: "Add the API key before turning SMS on." }, 400);
+      if (s.provider === "msg91" && !s.templateId) return json({ error: "MSG91 needs a Flow template ID." }, 400);
+      if (s.provider === "fast2sms" && s.route === "dlt" && (!s.sender || !s.templateId)) return json({ error: "The DLT route needs your Sender ID and the DLT message ID." }, 400);
+    }
+    }
+    await siteStore().setJSON("messaging", { wa: w, sms: s, updated: new Date().toISOString() });
+    return json({ ok: true, display: w.display || "" });
+  }
+
+  if (action === "messaging-test" && req.method === "POST") {
+    const cfg = await getMsgConfig(), to = String(b.phone || "");
+    if (!normPhone(to)) return json({ error: "Enter a valid mobile number for the test." }, 400);
+    const r = b.channel === "sms"
+      ? await sendSMS(cfg, to, { text: b.text || "Test message from L R Technology CRM.", vars: Array.isArray(b.vars) ? b.vars : [] })
+      : await sendWhatsApp(cfg, to, b.template ? { template: b.template, lang: b.lang || cfg.wa.tplLang, vars: Array.isArray(b.vars) ? b.vars : [] } : { template: "hello_world", lang: "en_US" });
+    return r.ok ? json({ ok: true, id: r.id }) : json({ error: r.error }, 400);
+  }
+
+  // Everything below works on one contact.
+  const c = await getContact(String(b.id || ""));
+  if (!c) return json({ error: "Contact not found." }, 404);
+  const prevPhone = c.phone;
+
+  if (action === "crm" && req.method === "PUT") {
+    const data = cleanContact({ ...c, ...(b.contact || {}) });
+    if (!data.name) return json({ error: "Please enter a name." }, 400);
+    if (data.phone && !normPhone(data.phone)) return json({ error: "The mobile number does not look right." }, 400);
+    if (normPhone(data.phone) && normPhone(data.phone) !== normPhone(prevPhone)) {
+      const dup = await findByPhone(data.phone);
+      if (dup && dup.id !== c.id) return json({ error: `${dup.name} already has this number.` }, 409);
+    }
+    if (data.stage !== c.stage) addAct(c, "stage", `Stage: ${c.stage} → ${data.stage}`);
+    if (data.next && data.next !== c.next) addAct(c, "system", "Follow-up set for " + data.next);
+    Object.assign(c, data);
+    return json({ item: await saveContact(c, prevPhone) });
+  }
+  if (action === "crm" && req.method === "DELETE") {
+    await deleteContact(c);
+    return json({ ok: true });
+  }
+  if (action === "crm-act" && req.method === "POST") {
+    const k = ["note", "call", "meeting"].includes(b.k) ? b.k : "note";
+    const t = String(b.t || "").trim();
+    if (!t) return json({ error: "Write something first." }, 400);
+    addAct(c, k, t);
+    if (b.done) c.next = "";
+    return json({ item: await saveContact(c, prevPhone) });
+  }
+  if (action === "crm-read" && req.method === "POST") {
+    if (!c.unread) return json({ item: c });
+    c.unread = 0;
+    return json({ item: await saveContact(c, prevPhone) });
+  }
   return json({ error: "Not found." }, 404);
 }

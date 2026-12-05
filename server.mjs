@@ -11,6 +11,7 @@ import content from "./netlify/functions/content.mjs";
 import media from "./netlify/functions/media.mjs";
 import pay from "./netlify/functions/pay.mjs";
 import doc from "./netlify/functions/doc.mjs";
+import waWebhook from "./netlify/functions/wa-webhook.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 8080;
@@ -34,6 +35,7 @@ const ROUTES = [
   [/^\/api\/pay\/.+$/, pay],
   [/^\/api\/apply$/, apply],
   [/^\/api\/content$/, content],
+  [/^\/api\/wa-webhook$/, waWebhook],
   [/^\/api\/media\/([^/]+)$/, media, (m) => ({ key: decodeURIComponent(m[1]) })],
   [/^\/api\/doc\/([^/]+)$/, doc, (m) => ({ id: decodeURIComponent(m[1]) })],
 ];

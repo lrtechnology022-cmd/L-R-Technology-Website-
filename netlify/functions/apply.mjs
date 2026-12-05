@@ -1,6 +1,7 @@
 // Public: receives internship and job applications from the website forms and stores them for the admin panel.
 import crypto from "node:crypto";
 import { siteStore, appsStore, json, APP_FIELDS, cleanApp, newAppId } from "../lib/auth.mjs";
+import { upsertLead } from "../lib/crm.mjs";
 
 export const config = { path: "/api/apply" };
 
@@ -30,5 +31,10 @@ export default async (req, context) => {
 
   const id = newAppId(type);
   await appsStore().setJSON(id, { id, type, created: new Date().toISOString(), status: "New", notes: "", source: "Website form", data: clean });
+  // Contact-form enquiries also go into the CRM as a lead (or onto the existing customer's timeline).
+  if (type === "contact" && clean.phone) {
+    await upsertLead({ ...clean, source: "Website" }, "Website", "enquiry", `Website enquiry${clean.service ? " (" + clean.service + ")" : ""}: ${clean.msg || "(no message)"}`, true)
+      .catch((e) => console.error("CRM", e));
+  }
   return json({ ok: true });
 };

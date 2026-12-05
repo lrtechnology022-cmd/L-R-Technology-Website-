@@ -232,7 +232,7 @@ clients:{label:"Election projects",icon:"clipboard",desc:"“Success and impact 
 impact:{label:"Impact figures",icon:"chart",desc:"Numbers above the election project cards. Use verified figures only; the strip is hidden when empty.",title:k=>(k.v||"")+" "+(k.l||"")||"New figure",blank:{v:"",l:""},
  fields:[["v","Value","text",1,"e.g. 120+"],["l","Label","text",1,"e.g. Field staff deployed"]]}};
 
-let TOKEN=sessionStorage.getItem("lrt-admin")||"",SAVED={},DATA={},cur="crm",openIdx=new Set(),q="",cdf="All";
+let TOKEN=sessionStorage.getItem("lrt-admin")||"",SAVED={},DATA={},cur="home",openIdx=new Set(),q="",cdf="All";
 
 /* ---------- Certificate numbers: LRT-<domain code>-<year>-<0001>, counted per domain per year ---------- */
 const DCODE={"Web Development":"WD","App Development":"AD","Software Development":"SD","Digital Marketing":"DM","Graphic Design":"GD","Election Management":"EM","HR & Operations":"HR","Project Management":"PM","Business Development":"BD","Work Experience":"EX"};
@@ -606,5 +606,6 @@ if(TOKEN)api("me").then(d=>enter(d.user)).catch(()=>{});
 </script>
 <script src="/admin/crm.js"></script>
 <script src="/admin/send.js"></script>
+<script src="/admin/home.js"></script>
 </body>
 </html>

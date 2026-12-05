@@ -9,17 +9,12 @@
 .dv-logo{width:54px;height:51px}
 .dv-co b{display:block;font-size:17px;letter-spacing:-.01em}
 .dv-co small{display:block;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--g);font-weight:700;margin-top:2px}
-.dv-cod{text-align:right;color:var(--m);font-size:10.5px;max-width:58%}
-.dv-cod b{color:var(--n)}
 .dv-tt{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin:16px 0 12px}
 .dv-tt h1{margin:0;font-size:26px;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(90deg,var(--b),#0891b2);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dv-meta{border-collapse:collapse;font-size:11px}
 .dv-meta th{text-align:left;color:var(--m);font-weight:600;padding:2px 14px 2px 0;white-space:nowrap}
 .dv-meta td{font-weight:700;text-align:right;padding:2px 0}
-.dv-to{display:grid;gap:1px;padding:10px 14px;border-radius:10px;background:#f3f6fc;border-left:4px solid var(--b);margin-bottom:14px;max-width:60%}
-.dv-to small,.dv-words small,.dv-bank small,.dv-notes small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);font-weight:700}
-.dv-to b{font-size:13.5px}
-.dv-to span{color:#33415c}
+.dv-words small,.dv-notes small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--m);font-weight:700}
 .dv-it{width:100%;border-collapse:collapse}
 .dv-it th{background:var(--n);color:#fff;font-size:10px;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:8px 8px}
 .dv-it th:first-child{border-radius:8px 0 0 8px;width:26px}
@@ -31,7 +26,6 @@
 .dv-sum{display:flex;justify-content:space-between;gap:24px;margin-top:12px}
 .dv-words{flex:1;display:grid;gap:3px;align-content:start}
 .dv-words>b{font-size:11.5px}
-.dv-bank{display:grid;gap:1px;margin-top:10px;padding:8px 12px;border:1px dashed var(--l);border-radius:10px}
 .dv-tot{border-collapse:collapse;min-width:230px;font-size:11.5px}
 .dv-tot td{padding:4px 0}
 .dv-tot td:first-child{color:var(--m);padding-right:22px}
@@ -49,7 +43,28 @@
 .dv-sig img{max-height:46px;max-width:150px;margin-bottom:2px}
 .dv-sig b{border-top:1px solid var(--n);padding-top:4px;min-width:150px;font-size:11px}
 .dv-sig span,.dv-sig small{font-size:9.5px;color:var(--m)}
-.dv-ft{margin-top:12px;padding-top:8px;border-top:1px solid var(--l);text-align:center;font-size:9px;color:var(--m)}
 .dv-stamp{position:absolute;top:64mm;right:18mm;transform:rotate(-14deg);border:3px solid var(--g);color:var(--g);font-size:30px;font-weight:800;letter-spacing:.12em;padding:4px 18px;border-radius:10px;opacity:.75}
 .dv-stamp.x{border-color:#dc2626;color:#dc2626}
 @media print{body{background:#fff!important}.dv{box-shadow:none;margin:0;min-height:296mm}}
+/* Company details (header) */
+.dv-kv{border-collapse:collapse;font-size:10.5px;line-height:1.35}
+.dv-kv th{text-align:left;font-weight:600;color:var(--m);padding:2px 10px 2px 0;white-space:nowrap;vertical-align:top;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase}
+.dv-kv td{color:var(--n);font-weight:600;padding:2px 0;vertical-align:top}
+.dv-cod{max-width:56%;margin-left:auto}
+.dv-cod td{max-width:230px}
+/* Bill to + bank details */
+.dv-parties{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:14px}
+.dv-parties.one{grid-template-columns:1fr}
+.dv-parties.one .dv-card{max-width:62%}
+.dv-card{border:1px solid var(--l);border-radius:12px;overflow:hidden;background:#fbfcff}
+.dv-card h4{margin:0;padding:6px 12px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--n)}
+.dv-bankc h4{background:linear-gradient(90deg,var(--g),#0d9488)}
+.dv-cn{display:block;font-size:13.5px;padding:8px 12px 2px}
+.dv-card .dv-kv{margin:2px 12px 9px;width:calc(100% - 24px)}
+.dv-card .dv-kv th{width:30%}
+.dv-bk{margin-top:8px!important}
+.dv-bk td{font-weight:700;font-size:11px}
+/* Footer bar */
+.dv-ft{display:grid;gap:2px;margin:14px -13mm -12mm;padding:9px 13mm 10px;text-align:center;font-size:9.5px;color:#dbe4f5;background:linear-gradient(90deg,var(--n),#13306b);border-top:3px solid var(--g)}
+.dv-ft b{color:#fff;font-size:11px;letter-spacing:.04em}
+.dv-ft em{font-style:normal;color:#86efac;font-weight:700;letter-spacing:.04em}

@@ -59,6 +59,12 @@
     } catch { return ""; }
   }
 
+  // Label / value rows; empty values are skipped.
+  function kv(rows, cls = "dv-kv") {
+    const r = rows.filter(([, v]) => String(v || "").trim());
+    return r.length ? `<table class="${cls}">${r.map(([k, v]) => `<tr><th>${k}</th><td>${esc(v).replace(/\n/g, "<br>")}</td></tr>`).join("")}</table>` : "";
+  }
+
   function render(doc, co = {}, opt = {}) {
     const t = totals(doc), isInv = doc.type === "invoice", c = doc.client || {};
     const title = isInv ? (t.taxes.length ? "Tax Invoice" : "Invoice") : "Quotation";
@@ -72,22 +78,23 @@
       ? `<tr><td>CGST @ ${g.rate / 2}%</td><td>${num(g.tax / 2)}</td></tr><tr><td>SGST @ ${g.rate / 2}%</td><td>${num(g.tax - r2(g.tax / 2))}</td></tr>`
       : `<tr><td>IGST @ ${g.rate}%</td><td>${num(g.tax)}</td></tr>`).join("");
     const stamp = isInv && doc.status === "Paid" ? `<div class="dv-stamp">PAID</div>` : doc.status === "Cancelled" ? `<div class="dv-stamp x">CANCELLED</div>` : "";
+    const bank = (co.bankAcc || co.bankName || co.upi) ? kv([["Account name", co.bankHolder || co.name], ["Bank", co.bankName], ["Branch", co.bankBranch], ["Account no.", co.bankAcc], ["IFSC", co.bankIfsc], ["UPI ID", co.upi]], "dv-kv dv-bk") : "";
     const sig = co.sigImg ? `<img src="${esc(co.sigImg)}" alt="Signature">` : "";
     return `<article class="dv">${stamp}
 <header class="dv-h"><div class="dv-co"><img src="/assets/logo-mark.svg" alt="" class="dv-logo"><div><b>${esc(co.name || "L R Technology Services Pvt. Ltd.")}</b><small>Sharing Your Vision</small></div></div>
-<div class="dv-cod">${esc(co.address || "").replace(/\n/g, "<br>")}${co.phone ? `<br>${esc(co.phone)}` : ""}${co.email ? ` · ${esc(co.email)}` : ""}${co.website ? `<br>${esc(co.website)}` : ""}${co.gstin ? `<br><b>GSTIN:</b> ${esc(co.gstin)}` : ""}${co.pan ? ` · <b>PAN:</b> ${esc(co.pan)}` : ""}</div></header>
+${kv([["Address", co.address], ["Phone", co.phone], ["Email", co.email], ["Website", co.website], ["GSTIN", co.gstin], ["PAN", co.pan]], "dv-kv dv-cod")}</header>
 <div class="dv-tt"><h1>${title}</h1><table class="dv-meta"><tr><th>${isInv ? "Invoice" : "Quotation"} no.</th><td>${esc(doc.no || "Draft")}</td></tr><tr><th>Date</th><td>${fmtD(doc.date)}</td></tr>${doc.due ? `<tr><th>${isInv ? "Due date" : "Valid until"}</th><td>${fmtD(doc.due)}</td></tr>` : ""}${c.state ? `<tr><th>Place of supply</th><td>${esc(c.state)}</td></tr>` : ""}${doc.fromQuote ? `<tr><th>Ref. quotation</th><td>${esc(doc.fromQuote)}</td></tr>` : ""}</table></div>
-<section class="dv-to"><small>${isInv ? "Bill to" : "Prepared for"}</small><b>${esc(c.company || c.name || "")}</b>${c.company && c.name ? `<span>Attn: ${esc(c.name)}${c.role ? ", " + esc(c.role) : ""}</span>` : c.role ? `<span>${esc(c.role)}</span>` : ""}${c.address ? `<span>${esc(c.address).replace(/\n/g, "<br>")}</span>` : ""}${c.phone || c.email ? `<span>${esc([c.phone, c.email].filter(Boolean).join(" · "))}</span>` : ""}${c.gstin ? `<span><b>GSTIN:</b> ${esc(c.gstin)}</span>` : ""}</section>
+<div class="dv-parties${bank ? "" : " one"}"><section class="dv-card"><h4>${isInv ? "Bill to" : "Prepared for"}</h4><b class="dv-cn">${esc(c.company || c.name || "")}</b>${kv([["Attn", c.company && c.name ? c.name + (c.role ? ", " + c.role : "") : c.role], ["Address", c.address], ["Phone", c.phone], ["Email", c.email], ["GSTIN", c.gstin]])}</section>${bank ? `<section class="dv-card dv-bankc"><h4>Bank details for payment</h4>${bank}</section>` : ""}</div>
 <table class="dv-it"><thead><tr><th>#</th><th>Description</th><th>HSN/SAC</th><th class="r">Qty</th><th class="r">Rate</th>${t.mode !== "none" ? `<th class="r">GST</th>` : ""}<th class="r">Amount</th></tr></thead><tbody>
 ${t.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.d).replace(/\n/g, "<br>")}</td><td>${esc(l.hsn || "")}</td><td class="r">${esc(r2(l.qty))}${l.unit ? " " + esc(l.unit) : ""}</td><td class="r">${num(l.rate)}</td>${t.mode !== "none" ? `<td class="r">${esc(Number(l.gst) || 0)}%</td>` : ""}<td class="r">${num(l.amount)}</td></tr>`).join("") || `<tr><td colspan="7" class="dv-empty">No items</td></tr>`}
 </tbody></table>
 <div class="dv-sum"><div class="dv-words"><small>Amount in words</small><b>${inWords(t.total)}</b>
-${isInv && (co.bankName || co.bankAcc) ? `<div class="dv-bank"><small>Bank details</small>${co.bankHolder ? `<span>A/c name: <b>${esc(co.bankHolder)}</b></span>` : ""}${co.bankName ? `<span>Bank: <b>${esc(co.bankName)}</b>${co.bankBranch ? ", " + esc(co.bankBranch) : ""}</span>` : ""}${co.bankAcc ? `<span>A/c no.: <b>${esc(co.bankAcc)}</b></span>` : ""}${co.bankIfsc ? `<span>IFSC: <b>${esc(co.bankIfsc)}</b></span>` : ""}</div>` : ""}</div>
+</div>
 <table class="dv-tot"><tr><td>Subtotal</td><td>${num(t.sub)}</td></tr>${t.disc ? `<tr><td>Discount</td><td>− ${num(t.disc)}</td></tr><tr><td>Taxable value</td><td>${num(t.taxable)}</td></tr>` : ""}${taxRows}${t.round ? `<tr><td>Round off</td><td>${t.round > 0 ? "+" : "−"} ${num(Math.abs(t.round))}</td></tr>` : ""}<tr class="g"><td>Total</td><td>${money(t.total)}</td></tr></table></div>
 <div class="dv-foot"><div class="dv-notes">${doc.notes ? `<div><small>Notes</small><p>${esc(doc.notes).replace(/\n/g, "<br>")}</p></div>` : ""}${doc.terms ? `<div><small>Terms &amp; conditions</small><p>${esc(doc.terms).replace(/\n/g, "<br>")}</p></div>` : ""}</div>
 <div class="dv-qrs">${upi ? `<figure>${qrSvg(upi, 96)}<figcaption><b>Scan to pay</b>Any UPI app · ${money(t.total)}</figcaption></figure>` : ""}${link ? `<figure>${qrSvg(link, 96)}<figcaption><b>Scan to ${isInv && unpaid ? "view &amp; pay" : "view &amp; verify"}</b>online copy</figcaption></figure>` : ""}</div>
 <div class="dv-sig">${sig}<b>${esc(co.sigName || "")}</b><span>${esc(co.sigTitle || "Authorised Signatory")}</span><small>For ${esc(co.name || "L R Technology Services Pvt. Ltd.")}</small></div></div>
-<footer class="dv-ft">This is a computer-generated ${isInv ? "invoice" : "quotation"}.${link ? ` Verify it at ${esc(link.replace(/^https?:\/\//, ""))}` : ""}</footer>
+<footer class="dv-ft"><b>Thank you for your business!</b><span>This is a system-generated ${isInv ? "invoice" : "quotation"} and is valid without a physical signature.${link ? " Scan the QR code to view the online copy." : ""}</span>${co.website || co.phone ? `<em>${esc([co.website, co.phone].filter(Boolean).join("  ·  "))}</em>` : ""}</footer>
 </article>`;
   }
 

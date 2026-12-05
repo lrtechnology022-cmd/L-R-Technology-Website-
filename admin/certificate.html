@@ -44,8 +44,10 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;col
 .rib::before{left:-4mm;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}
 .rib::after{right:-4mm;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
 .pre{margin-top:6mm;font-size:11pt;color:#55627f;letter-spacing:.04em}
-.nm{margin-top:1mm;font-family:"Great Vibes",cursive;font-size:44pt;line-height:1.15;color:var(--navy);padding:0 14mm;border-bottom:.35mm solid var(--gold);min-width:150mm}
-.txt{margin-top:4.5mm;max-width:218mm;font-size:11pt;line-height:1.65;color:#2b3a5c}
+.nm{margin-top:2mm;font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:32pt;letter-spacing:.02em;line-height:1.2;color:var(--navy);padding:0 14mm 1.5mm;border-bottom:.35mm solid var(--gold);min-width:150mm}
+.txt{margin-top:4.5mm;max-width:218mm;font-size:11pt;line-height:1.85;color:#2b3a5c}
+.hl{font-weight:800;color:var(--ac);background:color-mix(in srgb,var(--ac) 11%,#fff);border-bottom:.45mm solid var(--ac);padding:.3mm 1.6mm;border-radius:1mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hl.co{color:var(--navy);background:color-mix(in srgb,var(--gold) 22%,#fff);border-bottom-color:var(--gold)}
 .txt b{color:var(--navy)}
 .dom{display:inline-flex;align-items:center;gap:2mm;margin-top:4mm;padding:1.6mm 5mm 1.6mm 2mm;border-radius:99mm;background:color-mix(in srgb,var(--ac) 10%,#fff);border:.3mm solid color-mix(in srgb,var(--ac) 35%,#fff);color:var(--ac);font-weight:800;font-size:9.5pt;letter-spacing:.06em;text-transform:uppercase}
 .dom i{display:grid;place-items:center;width:7mm;height:7mm;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff}
@@ -146,7 +148,7 @@ function render(c,draft){
   <div class="rib">OF INTERNSHIP COMPLETION</div>
   <div class="pre">This is proudly presented to</div>
   <div class="nm">${esc(c.name)}</div>
-  <p class="txt">for successfully completing an internship in <b>${esc(c.domain||"our internship program")}</b> at <b>${esc(c.org||"L R Technology Services Pvt. Ltd.")}</b>${dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
+  <p class="txt">for successfully completing an internship in <span class="hl">${esc(c.domain||"our internship program")}</span> at <span class="hl co">${esc(c.org||"L R Technology Services Pvt. Ltd.")}</span>${dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
   <span class="dom"><i><svg viewBox="0 0 24 24"><path d="${ICON[t.icon]}"/></svg></i>${esc(c.domain||"Internship")} Internship</span>
   <div class="ft">
    <div class="sig"><div class="ln">${sigImg?`<img src="${esc(sigImg)}" alt="Signature">`:""}</div><b>${esc(director||"Authorised Signatory")}</b>${esc(director?sigTitle:"L R Technology Services Pvt. Ltd.")}</div>

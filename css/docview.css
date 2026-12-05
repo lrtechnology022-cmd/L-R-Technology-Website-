@@ -6,9 +6,9 @@
 .dv::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--b),#06b6d4,var(--g))}
 .dv-h{display:flex;justify-content:space-between;gap:20px;padding-bottom:12px;border-bottom:1px solid var(--l)}
 .dv-co{display:flex;gap:12px;align-items:center}
-.dv-logo{width:54px;height:51px}
-.dv-co b{display:block;font-size:17px;letter-spacing:-.01em}
-.dv-co small{display:block;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--g);font-weight:700;margin-top:2px}
+.dv-logo{width:68px;height:64px}
+.dv-co b{display:block;font-size:21px;letter-spacing:-.01em}
+.dv-co small{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--g);font-weight:700;margin-top:2px}
 .dv-tt{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin:16px 0 12px}
 .dv-tt h1{margin:0;font-size:26px;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(90deg,var(--b),#0891b2);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dv-meta{border-collapse:collapse;font-size:11px}
@@ -55,7 +55,8 @@
 /* Bill to + bank details */
 .dv-parties{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;margin-bottom:14px}
 .dv-parties.one{grid-template-columns:1fr}
-.dv-parties.one .dv-card{max-width:62%}
+.dv-parties.one .dv-card,.dv-parties.one .dv-sc{max-width:62%}
+.dv-payrow{margin:14px 0 0}
 .dv-card{border:1px solid var(--l);border-radius:12px;overflow:hidden;background:#fbfcff}
 .dv-card h4{margin:0;padding:6px 12px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--n)}
 .dv-bankc h4{background:linear-gradient(90deg,var(--g),#0d9488)}

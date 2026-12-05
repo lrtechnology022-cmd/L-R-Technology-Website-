@@ -243,6 +243,8 @@ footer .fg a{display:block;padding:4px 0;font-size:14.5px;transition:color .2s,t
 footer .fg a:hover{color:#fff;transform:translateX(3px)}
 footer p{font-size:14.5px;margin:0 0 10px}
 footer .fg a.flogo{display:inline-block;transform:none;background:#fff;border-radius:18px;padding:10px 16px;box-shadow:0 16px 30px -16px #000}.flogo img{display:block;width:170px;height:auto}
+.fb .lrc a{color:#fff;font-weight:700}
+.fb .lrc a:hover{color:var(--green)}
 .fb{border-top:1px solid #ffffff1f;margin-top:44px;padding-top:22px;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 /* Floating actions */

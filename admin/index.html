@@ -195,7 +195,24 @@ const ICONS=["users","hand","brief","tick","chart","server","share","headset","p
 const DOMAINS=INTERN.map(x=>x.t),WX="Work Experience",CDOMAINS=[WX,...DOMAINS];
 /* Company roles and departments offered on certificates (optional; you can also type your own). */
 const ROLES=["Software Developer","Senior Software Developer","Web Developer","Full Stack Developer","App Developer","UI/UX Designer","Graphic Designer","Digital Marketing Executive","SEO Executive","Social Media Executive","Content Writer","Business Development Executive","Sales Executive","Customer Support Executive","HR Executive","HR Manager","Accounts Executive","Office Administrator","Project Coordinator","Project Manager","Field Coordinator","Election Campaign Coordinator","Data Entry Operator","Team Leader","Operations Manager","Web Development Intern","App Development Intern","Software Development Intern","Digital Marketing Intern","Graphic Design Intern","HR Intern","Business Development Intern","Election Management Intern","Project Management Intern"];
-const DEPTS=["Technology","Software Development","Web Development","App Development","Design","Digital Marketing","Sales & Business Development","Customer Support","Human Resources","Accounts & Finance","Administration","Operations","Project Management","Election Management","Messaging Services"];
+/* Roles grouped by department: choose the department first and its roles are offered. */
+const ROLE_MAP={
+ "Software Development":["Software Developer","Senior Software Developer","Full Stack Developer","Backend Developer","Frontend Developer","Software Tester / QA Engineer","Technical Lead","Software Development Intern"],
+ "Web Development":["Web Developer","Senior Web Developer","WordPress Developer","Frontend Developer","Web Designer","Web Development Intern"],
+ "App Development":["App Developer","Android Developer","iOS Developer","Flutter Developer","App Development Intern"],
+ "Design":["UI/UX Designer","Graphic Designer","Video Editor","Creative Lead","Graphic Design Intern","UI/UX Design Intern"],
+ "Digital Marketing":["Digital Marketing Executive","Digital Marketing Manager","SEO Executive","Social Media Executive","Performance Marketing Executive","Content Writer","Digital Marketing Intern"],
+ "Sales & Business Development":["Business Development Executive","Business Development Manager","Sales Executive","Sales Manager","Relationship Manager","Business Development Intern"],
+ "Customer Support":["Customer Support Executive","Technical Support Executive","Customer Success Manager","Team Leader"],
+ "Human Resources":["HR Executive","HR Manager","Talent Acquisition Executive","HR Intern"],
+ "Accounts & Finance":["Accounts Executive","Accountant","Finance Manager","Accounts Intern"],
+ "Administration":["Office Administrator","Office Assistant","Data Entry Operator","Admin Manager"],
+ "Operations":["Operations Executive","Operations Manager","Field Coordinator","Team Leader"],
+ "Project Management":["Project Coordinator","Project Manager","Business Analyst","Project Management Intern"],
+ "Election Management":["Election Campaign Coordinator","Campaign Manager","Field Coordinator","Data Analyst","Election Management Intern"],
+ "Messaging Services":["Bulk SMS / WhatsApp Executive","Messaging Operations Executive","Account Manager"]};
+const DEPTS=Object.keys(ROLE_MAP),ALLROLES=[...new Set([...ROLES,...Object.values(ROLE_MAP).flat()])];
+const rolesFor=it=>ROLE_MAP[it&&it.dept]||[];
 /* Field: [key, label, type, required, options/placeholder] */
 const SCH={
 team:{label:"Team members",icon:"users",desc:"People shown in the Our Team section.",title:m=>m.n||"New member",sub:m=>m.r,thumb:m=>m.ph,blank:{n:"",r:"",b:"",ph:"",li:"",em:""},
@@ -204,7 +221,7 @@ vac:{label:"Job openings",icon:"brief",desc:"Vacancies on the Career → Our Ope
  fields:[["t","Job title","text",1],["d","Department","text"],["l","Location","text"],["y","Employment type","select",0,["Full Time","Part Time","Contract","Internship","Remote"]],["q","Qualifications","area"],["k","Skills","area"],["b","Description","area"]]},
 certs:{label:"Certificates",icon:"award",desc:"Internship and work experience certificates that can be checked on Career → Internship → Verify Certificate. Pick the certificate type first: Experience (for employees) or Internship. Only “Valid” ones verify. Numbers are generated automatically for each domain.",title:c=>c.no||"New certificate",sub:c=>[c.name,c.domain,c.status].filter(Boolean).join(" · "),blank:{no:"",name:"",domain:DOMAINS[0],org:"L R Technology Services Pvt. Ltd.",duration:"",date:"",status:"Valid"},search:true,
  onNew:()=>{const d=cdf!="All"&&CDOMAINS.includes(cdf)?cdf:DOMAINS[0];return {domain:d,no:nextCertNo(d),date:todayISO2()}},
- fields:[["ctype","Certificate type","select",0,["Experience","Internship"]],["no","Certificate number (automatic)","auto",1],["name","Candidate name","text",1],["domain","Internship domain","select",0,DOMAINS],["org","Organization","text"],["em","Candidate email (the certificate is sent here)","email",0,"name@example.com"],["desg","Role / designation","pick",0,ROLES],["dept","Department","pick",0,DEPTS],["start","Start date (joining date)","date"],["end","End date (last working day)","date"],["duration","Duration (filled in from the dates)","text",0,"e.g. 2 months"],["date","Certificate issue date","date"],["status","Status","select",0,["Valid","Revoked"]]],
+ fields:[["ctype","Certificate type","select",0,["Experience","Internship"]],["no","Certificate number (automatic)","auto",1],["name","Candidate name","text",1],["domain","Internship domain","select",0,DOMAINS],["org","Organization","text"],["em","Candidate email (the certificate is sent here)","email",0,"name@example.com"],["dept","Department","pick",0,DEPTS],["desg","Role / designation","pick",0,rolesFor],["start","Start date (joining date)","date"],["end","End date (last working day)","date"],["duration","Duration (filled in from the dates)","text",0,"e.g. 2 months"],["date","Certificate issue date","date"],["status","Status","select",0,["Valid","Revoked"]]],
  extra:(c,i)=>`<div class="acts f"><button type="button" class="btn b3 sm" data-csend="${i}">Preview &amp; send</button><button type="button" class="btn b1 sm" data-cview="${i}">View / print certificate</button><small style="color:var(--muted);align-self:center">${window.certSentNote?certSentNote(c):"Preview the certificate, then generate and email it to the candidate."}</small></div>`},
 logos:{label:"Client logos",icon:"building",desc:"Logos in the “Trusted by our clients” strip.",title:c=>c.n||"New client",thumb:c=>c.logo,blank:{n:"",logo:""},
  fields:[["n","Client name","text",1],["logo","Logo","image"]]},
@@ -262,7 +279,7 @@ function fieldHTML(f,v,i){const[k,l,t,r,o]=f,id=`f-${i}-${k}`,req=r?" required":
  if(t=="check")return `<label class="f chk"><input type="checkbox" data-i="${i}" data-k="${k}"${v?" checked":""}> ${l}</label>`;
  if(t=="auto"){const locked=savedCertNos().has(String(v).trim().toUpperCase());return `<label for="${id}">${l}<input id="${id}" class="autono" data-auto="${i}" value="${esc(v)}" readonly><small style="color:var(--muted);font-weight:500">${locked?"Locked: this certificate is saved, so its number and QR code stay the same.":"Set from the domain. Changing the domain updates it."}</small></label>`}
  if(t=="image")return `<div class="f"><label style="margin-bottom:7px">${l}</label><div class="img">${v?`<img src="${esc(v)}" alt="" onerror="this.outerHTML=&quot;<div class=noimg>Image missing</div>&quot;">`:`<div class="noimg">No image</div>`}<div class="ctl"><div class="row2"><label class="btn b3 sm2" style="cursor:pointer;display:inline-flex">Upload image<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="${i}" data-k="${k}" hidden></label>${v?`<button type="button" class="btn b4 sm2" data-clr="${i}" data-k="${k}">Remove</button>`:""}</div><small style="color:var(--muted)">PNG, JPG or WEBP. Large images are resized automatically.</small></div></div></div>`;
- if(t=="pick")return `<label for="${id}">${l} <small style="color:var(--muted);font-weight:500">(optional)</small><input id="${id}" list="${id}-l" data-i="${i}" data-k="${k}" value="${esc(v)}" placeholder="Choose from the list or type"><datalist id="${id}-l">${o.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>`;
+ if(t=="pick"){const dyn=typeof o=="function",ls=dyn?o((DATA[cur]||[])[i]):o;return `<label for="${id}">${l} <small style="color:var(--muted);font-weight:500">(optional)</small><input id="${id}" list="${id}-l" data-i="${i}" data-k="${k}" value="${esc(v)}" placeholder="${dyn&&!ls.length?"Choose the department first, or type":"Choose from the list or type"}"><datalist id="${id}-l">${ls.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>`}
  return `<label class="${t=="url"?"f":""}" for="${id}">${l}${r?" *":""}<input id="${id}" type="${t}" data-i="${i}" data-k="${k}" value="${esc(v)}"${req}${ph}></label>`}
 
 function render(){const p=$("#pane");
@@ -294,6 +311,7 @@ pane.addEventListener("input",e=>{const t=e.target;if(t.dataset.i==null||t.datas
  it[t.dataset.k]=t.type=="checkbox"?t.checked:t.value;
  if(cur=="certs"&&t.dataset.k=="domain"&&!savedCertNos().has(String(it.no).trim().toUpperCase())){it.no=nextCertNo(it.domain,it);const a=pane.querySelector(`[data-auto="${t.dataset.i}"]`);if(a)a.value=it.no}
  if(cur=="certs"&&t.dataset.k=="domain")certVis();
+ if(cur=="certs"&&t.dataset.k=="dept"){const ls=rolesFor(it),x=pane.querySelector(`[data-i="${t.dataset.i}"][data-k="desg"]`);if(x){if(it.desg&&ALLROLES.includes(it.desg)&&!ls.includes(it.desg)){it.desg="";x.value=""}x.placeholder=ls.length?"Choose from the list or type":"Choose the department first, or type";const dl=document.getElementById(x.getAttribute("list"));if(dl)dl.innerHTML=ls.map(r=>`<option value="${esc(r)}">`).join("")}}
  if(cur=="certs"&&(t.dataset.k=="start"||t.dataset.k=="end")){const du=certDuration(it.start,it.end);if(du){it.duration=du;const x=pane.querySelector(`[data-i="${t.dataset.i}"][data-k="duration"]`);if(x)x.value=du}}
  const row=t.closest(".it"),s=SCH[cur];if(row){row.querySelector(".nm").innerHTML=esc(s.title(it))+(s.sub&&s.sub(it)?`<small>${esc(s.sub(it))}</small>`:"")}side()});
 pane.addEventListener("change",e=>{const t=e.target;if(t.type=="checkbox"&&t.dataset.i!=null){DATA[cur][+t.dataset.i][t.dataset.k]=t.checked;side()}if(t.dataset.up!=null)upload(t)});
@@ -455,7 +473,7 @@ function drawDocs(){const L=$("#dlist");if(!L)return;const type=dtype(),all=(DOC
 function renderDocEditor(){const p=$("#pane"),d=DED,isInv=d.type=="invoice",c=d.client,saved=!!d.id;
  const opt=(arr,v)=>arr.map(o=>`<option${o==v?" selected":""}>${esc(o)}</option>`).join("");
  p.innerHTML=`<div class="ph"><div><button type="button" class="btn b4 sm2" id="dback">← All ${isInv?"invoices":"quotations"}</button><h2 style="margin-top:12px">${saved?esc(d.no):"New "+d.type}</h2><p>${saved?`Created ${esc(fmtDate(d.created))}${d.fromQuote?` · from quotation ${esc(d.fromQuote)}`:""}${d.paymentRef?` · paid online (${esc(d.paymentRef)})`:""}`:"The number is given automatically when you save."}</p></div>
-  <div class="tools">${saved?`<a class="btn b4 sm2" href="${docLink(d)}" target="_blank" rel="noopener">Preview</a><a class="btn b4 sm2" href="${docLink(d)}&print=1" target="_blank" rel="noopener">PDF / Print</a><button type="button" class="btn b4 sm2" id="dshare">Copy link</button><button type="button" class="btn b4 sm2" id="dwa">WhatsApp</button><button type="button" class="btn b4 sm2" id="dmail">Email to customer</button>`:""}${saved&&!isInv?`<button type="button" class="btn b4 sm2" id="dconv">Convert to invoice</button>`:""}${saved?`<button type="button" class="btn b4 sm2" id="ddel" style="color:#ef4444">Delete</button>`:""}<button type="button" class="btn b3 sm" id="dsave">${saved?"Save changes":"Save "+d.type}</button></div></div>
+  <div class="tools">${saved?`<a class="btn b4 sm2" href="${docLink(d)}" target="_blank" rel="noopener">Preview</a><a class="btn b4 sm2" href="${docLink(d)}&print=1" target="_blank" rel="noopener">PDF / Print</a><button type="button" class="btn b4 sm2" id="dshare">Copy link</button><button type="button" class="btn b4 sm2" id="dwa">WhatsApp</button><button type="button" class="btn b4 sm2" id="dmail">Email to customer</button>`:""}${saved&&!isInv?`<button type="button" class="btn b4 sm2" id="dconv">Convert to invoice</button>`:""}${saved?`<button type="button" class="btn b4 sm2" id="ddel" style="color:#ef4444">Delete</button>`:""}</div></div>
  <div class="ded">
   <div class="card2 dcard"><h3>${isInv?"Bill to":"Client"}</h3><div class="dg">
    <label>Contact name<input data-c="name" value="${esc(c.name)}"></label><label>Role / designation<input data-c="role" value="${esc(c.role||"")}" placeholder="e.g. Director, Purchase Manager"></label><label class="f">Company / organisation<input data-c="company" value="${esc(c.company)}"></label>
@@ -478,7 +496,7 @@ function renderDocEditor(){const p=$("#pane"),d=DED,isInv=d.type=="invoice",c=d.
  $("#dadd").onclick=()=>{d.items.push({d:"",hsn:d.items.at(-1)?.hsn||"",qty:1,unit:"",rate:0,gst:d.items.at(-1)?.gst??18});drawItems();drawTot();const r=$("#ditb").lastElementChild;r&&r.querySelector("textarea").focus()};
  p.querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{c[el.dataset.c]=el.value;if(el.dataset.c=="state"&&d.taxMode!="none"&&BILL){d.taxMode=!el.value||el.value==(BILL.state||"Odisha")?"intra":"inter";p.querySelector('[data-k="taxMode"]').value=d.taxMode;drawTot()}}));
  p.querySelectorAll(".dcard [data-k]").forEach(el=>el.addEventListener("input",()=>{d[el.dataset.k]=el.value;if(el.dataset.k=="taxMode")drawTot()}));
- $("#dsave").onclick=()=>saveDoc();
+
  if(saved)$("#dmail").onclick=()=>{if(dirtyDoc()){toast("Save your changes first, then email.",1);return}docPreview(d,"mail")};
  if(saved){$("#dshare").onclick=()=>{navigator.clipboard.writeText(docLink(d)).then(()=>toast("Link copied. Send it to your client."),()=>prompt("Copy this link:",docLink(d)))};
   $("#dwa").onclick=()=>{const t=LRTDoc.totals(d),ph=String(c.phone||"").replace(/\D/g,""),to=ph.length==10?"91"+ph:ph;
@@ -503,7 +521,7 @@ function drawTot(){const d=DED,t=LRTDoc.totals(d);d.total=t.total;
  const half=t.mode=="intra";
  $("#dtot").innerHTML=`<div><span>Subtotal</span><b>${inr(t.sub)}</b></div><div><span>Discount (₹)</span><input type="number" min="0" step="any" id="ddisc" value="${esc(d.discount||0)}"></div>${t.taxes.map(g=>half?`<div><span>CGST ${g.rate/2}%</span><b>${inr(g.tax/2)}</b></div><div><span>SGST ${g.rate/2}%</span><b>${inr(g.tax-Math.round(g.tax/2*100)/100)}</b></div>`:`<div><span>IGST ${g.rate}%</span><b>${inr(g.tax)}</b></div>`).join("")}${t.round?`<div><span>Round off</span><b>${t.round>0?"+":"−"} ${inr(Math.abs(t.round))}</b></div>`:""}<div class="g"><span>Total</span><b>${inr(t.total)}</b></div><small>${esc(LRTDoc.inWords(t.total))}</small>`;
  const di=$("#ddisc");di.oninput=()=>{d.discount=Number(di.value)||0;const pos=di.selectionStart;drawTot();const n=$("#ddisc");n.focus();try{n.setSelectionRange(pos,pos)}catch{}}}
-async function saveDoc(opts){opts=opts&&opts.confirmed?opts:{};const d=DED,m=$("#dmsg"),b=$("#dsave");m.className="msg";
+async function saveDoc(opts){opts=opts&&opts.confirmed?opts:{};const d=DED,m=$("#dmsg"),b=$("#dsave2");m.className="msg";
  if(!(d.client.name||d.client.company)){m.className="msg bad";m.textContent="Add the client name or company.";return}
  if(!d.items.some(i=>i.d&&Number(i.rate)>0)){m.className="msg bad";m.textContent="Add at least one item with a description and rate.";return}
  if(d.client.gstin&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/i.test(d.client.gstin)){m.className="msg bad";m.textContent="The client GSTIN should be 15 characters, for example 21ABCDE1234F1Z5.";return}
@@ -515,7 +533,7 @@ async function saveDoc(opts){opts=opts&&opts.confirmed?opts:{};const d=DED,m=$("
   DED=JSON.parse(JSON.stringify(r.doc));renderDocEditor();
   if(r.mail&&!r.mail.ok)toast("Created "+r.doc.no+", but the email was not sent: "+r.mail.error,1);
   else toast((d.id?"Saved ":"Created ")+r.doc.no+(r.mail&&r.mail.ok?" and emailed to "+r.mail.to:"")+".")}
- catch(err){m.className="msg bad";m.textContent=err.message}finally{const nb=$("#dsave");if(nb)nb.disabled=false}}
+ catch(err){m.className="msg bad";m.textContent=err.message}finally{const nb=$("#dsave2");if(nb)nb.disabled=false}}
 
 async function renderBillSet(){const p=$("#pane");p.innerHTML=`<div class="ph"><div><h2>Billing settings</h2><p>Your company details, bank account and UPI ID, printed on every quotation and invoice.</p></div></div><div class="empty">Loading…</div>`;
  let b;try{b=await loadBill()}catch(err){p.querySelector(".empty").outerHTML=`<div class="msg bad">${esc(err.message)}</div>`;return}

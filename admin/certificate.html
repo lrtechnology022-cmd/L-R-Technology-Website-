@@ -8,7 +8,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Great+Vibes&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 @page{size:A4 landscape;margin:0}
 *{box-sizing:border-box}
@@ -45,7 +45,8 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;col
 .rib::after{right:-4mm;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
 .pre{margin-top:6mm;font-size:11pt;color:#55627f;letter-spacing:.04em}
 .nm{margin-top:2mm;font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:32pt;letter-spacing:.02em;line-height:1.2;color:var(--navy);padding:0 14mm 1.5mm;border-bottom:.35mm solid var(--gold);min-width:150mm}
-.txt{margin-top:4.5mm;max-width:218mm;font-size:11pt;line-height:1.85;color:#2b3a5c}
+.txt{margin-top:4.5mm;max-width:226mm;font-family:"Cinzel",Georgia,serif;font-size:11.5pt;line-height:1.75;color:#2b3a5c}
+.txt b{font-weight:700;color:var(--navy)}
 .txt b{white-space:nowrap}
 .hl{font-weight:800;color:var(--ac);background:color-mix(in srgb,var(--ac) 11%,#fff);border-bottom:.45mm solid var(--ac);padding:.3mm 1.6mm;border-radius:1mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hl.co{color:var(--navy);background:color-mix(in srgb,var(--gold) 22%,#fff);border-bottom-color:var(--gold)}
@@ -151,7 +152,7 @@ function render(c,draft){
   <div class="rib">${wx?"OF WORK EXPERIENCE":"OF INTERNSHIP COMPLETION"}</div>
   <div class="pre">${wx?"This is to certify that":"This is proudly presented to"}</div>
   <div class="nm">${esc(c.name)}</div>
-  ${wx?`<p class="txt">has worked with <span class="hl co">${esc(c.org||"L R Technology Services Pvt. Ltd.")}</span>${c.desg?` as <b>${esc(c.desg)}</b>`:""}${c.dept?` in the <b>${esc(c.dept)}</b> department`:""}${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}`:dur?`, for a period of <b>${esc(dur)}</b>`:""}. During this period, we found them sincere, hardworking and dependable, with good conduct and a professional attitude towards their responsibilities. We thank them for their contribution and wish them every success in their future career.</p>`:`<p class="txt">for successfully completing an internship in <span class="hl">${esc(c.domain||"our internship program")}</span> at <span class="hl co">${esc(c.org||"L R Technology Services Pvt. Ltd.")}</span>${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}.`:dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
+  ${wx?`<p class="txt">has worked with <b>${esc(c.org||"L R Technology Services Pvt. Ltd.")}</b>${c.desg?` as <b>${esc(c.desg)}</b>`:""}${c.dept?` in the <b>${esc(c.dept)}</b> department`:""}${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}`:dur?`, for a period of <b>${esc(dur)}</b>`:""}. During this period, we found them sincere, hardworking and dependable, with good conduct and a professional attitude towards their responsibilities. We thank them for their contribution and wish them every success in their future career.</p>`:`<p class="txt">for successfully completing an internship in <span class="hl">${esc(c.domain||"our internship program")}</span>${c.desg?` as <b>${esc(c.desg)}</b>`:""}${c.dept?` in the <b>${esc(c.dept)}</b> department`:""} at <b>${esc(c.org||"L R Technology Services Pvt. Ltd.")}</b>${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}.`:dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
 `}
   <span class="dom"><i><svg viewBox="0 0 24 24"><path d="${ICON[t.icon]}"/></svg></i>${wx?"Work Experience"+(c.desg?" · "+esc(c.desg):""):esc(c.domain||"Internship")+" Internship"}</span>
   <div class="ft">

@@ -46,6 +46,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;col
 .pre{margin-top:6mm;font-size:11pt;color:#55627f;letter-spacing:.04em}
 .nm{margin-top:2mm;font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:32pt;letter-spacing:.02em;line-height:1.2;color:var(--navy);padding:0 14mm 1.5mm;border-bottom:.35mm solid var(--gold);min-width:150mm}
 .txt{margin-top:4.5mm;max-width:218mm;font-size:11pt;line-height:1.85;color:#2b3a5c}
+.txt b{white-space:nowrap}
 .hl{font-weight:800;color:var(--ac);background:color-mix(in srgb,var(--ac) 11%,#fff);border-bottom:.45mm solid var(--ac);padding:.3mm 1.6mm;border-radius:1mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .hl.co{color:var(--navy);background:color-mix(in srgb,var(--gold) 22%,#fff);border-bottom-color:var(--gold)}
 .txt b{color:var(--navy)}
@@ -136,7 +137,7 @@ function render(c,draft){
  const director=CERT_SETTINGS.sigName||(TEAM.find(m=>/director/i.test(m.r))||{}).n||"",sigTitle=CERT_SETTINGS.sigTitle||"Director",sigImg=CERT_SETTINGS.sigImg||"";
  const url=location.origin+"/?cert="+encodeURIComponent(c.no)+"#verify";
  const q=qrcode(0,"M");q.addData(url);q.make();
- const dur=String(c.duration||"").trim();
+ const dur=String(c.duration||certDuration(c.start,c.end)||"").trim(),from=fmtLongDate(c.start),to=fmtLongDate(c.end);
  document.title=`Certificate ${c.no} – ${c.name} | L R Technology`;
  $("#tbn").textContent=`${c.no} · ${c.name}${draft?" · not saved yet":""}`;
  if(draft)$("#hint").insertAdjacentHTML("afterbegin",`<b style="color:#b45309">This certificate is not saved yet, so its QR code will not verify. Save it in the admin panel before sharing. </b>`);
@@ -148,12 +149,12 @@ function render(c,draft){
   <div class="rib">OF INTERNSHIP COMPLETION</div>
   <div class="pre">This is proudly presented to</div>
   <div class="nm">${esc(c.name)}</div>
-  <p class="txt">for successfully completing an internship in <span class="hl">${esc(c.domain||"our internship program")}</span> at <span class="hl co">${esc(c.org||"L R Technology Services Pvt. Ltd.")}</span>${dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
+  <p class="txt">for successfully completing an internship in <span class="hl">${esc(c.domain||"our internship program")}</span> at <span class="hl co">${esc(c.org||"L R Technology Services Pvt. Ltd.")}</span>${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}.`:dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
   <span class="dom"><i><svg viewBox="0 0 24 24"><path d="${ICON[t.icon]}"/></svg></i>${esc(c.domain||"Internship")} Internship</span>
   <div class="ft">
    <div class="sig"><div class="ln">${sigImg?`<img src="${esc(sigImg)}" alt="Signature">`:""}</div><b>${esc(director||"Authorised Signatory")}</b>${esc(director?sigTitle:"L R Technology Services Pvt. Ltd.")}</div>
    ${seal(t)}
-   <div class="meta"><dl><dt>Certificate No.</dt><dd>${esc(c.no)}</dd><dt>Date of issue</dt><dd>${esc(c.date||"")}</dd><span class="sc">Scan the QR code to verify<br>this certificate online</span></dl><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div></div>
+   <div class="meta"><dl><dt>Certificate No.</dt><dd>${esc(c.no)}</dd><dt>Date of issue</dt><dd>${esc(fmtLongDate(c.date))}</dd><span class="sc">Scan the QR code to verify<br>this certificate online</span></dl><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div></div>
   </div>
  </div>
  ${c.status&&c.status!="Valid"?`<div class="void"><span>${esc(String(c.status).toUpperCase())}</span></div>`:""}

@@ -66,3 +66,13 @@ impact:{get:()=>IMPACT.map(k=>({v:k[0],l:k[1]})),set:a=>IMPACT.splice(0,IMPACT.l
 /* Certificate signature settings (set in admin → Certificate signature). */
 const CERT_SETTINGS={sigImg:"",sigName:"",sigTitle:"Director"};
 function applyContent(c){if(!c)return;for(const k in CMS)if(Array.isArray(c[k]))CMS[k].set(c[k]);if(c.settings&&typeof c.settings=="object")Object.assign(CERT_SETTINGS,c.settings)}
+
+/* Certificate dates: stored as YYYY-MM-DD, shown as "2 December 2026". Older free-text dates are shown as they are. */
+function fmtLongDate(v){v=String(v||"").trim();const m=v.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return v;
+ const M=["January","February","March","April","May","June","July","August","September","October","November","December"];return +m[3]+" "+M[+m[2]-1]+" "+m[1]}
+/* Duration between two YYYY-MM-DD dates, counting both days: "2 months", "8 weeks" or "45 days". */
+function certDuration(a,b){const p=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")?new Date(s+"T00:00:00Z"):null,s=p(a),e=p(b);if(!s||!e||e<s)return "";
+ const days=Math.round((e-s)/864e5)+1,n=new Date(e);n.setUTCDate(n.getUTCDate()+1);
+ const months=(n.getUTCFullYear()-s.getUTCFullYear())*12+n.getUTCMonth()-s.getUTCMonth();
+ if(months>=1&&n.getUTCDate()==s.getUTCDate())return months==1?"1 month":months+" months";
+ if(days%7==0)return days==7?"1 week":days/7+" weeks";return days==1?"1 day":days+" days"}

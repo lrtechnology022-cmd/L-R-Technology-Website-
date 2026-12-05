@@ -23,7 +23,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;col
 .tb a.b,.tb button{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:800 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;text-decoration:none}
 .tb .pay{background:linear-gradient(135deg,#4ade80,#16a34a);color:#03250f;border:0}
 .tb .wa{background:#25d366;border:0;color:#04220f}
-.stage{padding:18px 10px 40px;display:flex;justify-content:center}
+.stage{padding:18px 10px 40px;display:flex;justify-content:center;overflow-x:hidden}
 .box{max-width:520px;margin:80px auto;background:#fff;border-radius:18px;padding:28px;text-align:center;box-shadow:0 20px 40px -20px #0a1a3b66}
 .box a{color:#2563eb;font-weight:700}
 @media print{.tb{display:none}.stage{padding:0}}
@@ -43,7 +43,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;col
   const {doc,co,payEnabled}=d,link=location.origin+"/doc?id="+id,t=LRTDoc.totals(doc),isInv=doc.type=="invoice";
   document.title=(isInv?"Invoice ":"Quotation ")+doc.no+" | L R Technology";
   stage.innerHTML=LRTDoc.render(doc,co,{link});
-  const fit=()=>{const a=stage.querySelector(".dv");if(!a)return;const s=Math.min(1,(innerWidth-20)/a.offsetWidth);a.style.zoom=s<1?s:""};fit();addEventListener("resize",fit);
+  const fit=()=>{const a=stage.querySelector(".dv");if(!a)return;const vw=Math.min(document.documentElement.clientWidth||innerWidth,(window.visualViewport&&visualViewport.width)||innerWidth,screen.width||innerWidth),s=Math.min(1,(vw-20)/794);a.style.zoom=s<1?s:""};fit();addEventListener("resize",fit);
   const st=document.getElementById("st");st.textContent=(isInv?"Invoice":"Quotation")+" · "+doc.status;if(doc.status=="Paid"||doc.status=="Accepted")st.classList.add("ok");
   const unpaid=isInv&&!["Paid","Cancelled"].includes(doc.status)&&t.total>0;
   const wa=(co.whatsapp||"919439498790").replace(/\D/g,"");

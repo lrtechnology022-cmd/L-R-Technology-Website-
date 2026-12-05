@@ -224,7 +224,8 @@ async function handleApps(req) {
   }
 
   const id = String(body.id || "");
-  if (!/^(internship|job)\/[a-z0-9-]+$/.test(id)) return json({ error: "Invalid candidate." }, 400);
+  const m = id.match(/^([a-z]+)\/[a-z0-9-]+$/);
+  if (!m || !APP_FIELDS[m[1]]) return json({ error: "Invalid record." }, 400);
   const item = await store.get(id, { type: "json" });
   if (!item) return json({ error: "This candidate no longer exists." }, 404);
 

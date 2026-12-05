@@ -42,13 +42,14 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;col
   let d;try{const r=await fetch("/api/doc/"+encodeURIComponent(id));d=await r.json();if(!r.ok)return fail(d.error||"This document is not available.")}catch{return fail("Could not load the document. Check your internet connection and try again.")}
   const {doc,co,payEnabled}=d,link=location.origin+"/doc?id="+id,t=LRTDoc.totals(doc),isInv=doc.type=="invoice";
   document.title=(isInv?"Invoice ":"Quotation ")+doc.no+" | L R Technology";
-  stage.innerHTML=LRTDoc.render(doc,co,{link});
+  const payLink=payEnabled?location.origin+(isInv?`/?amount=${t.total}&for=${encodeURIComponent("Invoice "+doc.no)}&doc=${encodeURIComponent(id)}#pay`:`/?for=${encodeURIComponent("Advance for quotation "+doc.no)}#pay`):"";
+  stage.innerHTML=LRTDoc.render(doc,co,{link,payLink});
   const fit=()=>{const a=stage.querySelector(".dv");if(!a)return;const vw=Math.min(document.documentElement.clientWidth||innerWidth,(window.visualViewport&&visualViewport.width)||innerWidth,screen.width||innerWidth),s=Math.min(1,(vw-20)/794);a.style.zoom=s<1?s:""};fit();addEventListener("resize",fit);
   const st=document.getElementById("st");st.textContent=(isInv?"Invoice":"Quotation")+" · "+doc.status;if(doc.status=="Paid"||doc.status=="Accepted")st.classList.add("ok");
   const unpaid=isInv&&!["Paid","Cancelled"].includes(doc.status)&&t.total>0;
   const wa=(co.whatsapp||"919439498790").replace(/\D/g,"");
   const msg=isInv?`Hello L R Technology, regarding invoice ${doc.no} (${LRTDoc.money(t.total)}).`:`Hello L R Technology, I would like to discuss quotation ${doc.no} (${LRTDoc.money(t.total)}).`;
-  document.getElementById("acts").innerHTML=(unpaid&&payEnabled?`<a class="b pay" href="/?amount=${t.total}&for=${encodeURIComponent("Invoice "+doc.no)}&doc=${encodeURIComponent(id)}#pay">Pay ${LRTDoc.money(t.total)} now</a>`:"")+
+  document.getElementById("acts").innerHTML=(unpaid&&payEnabled?`<a class="b pay" href="/?amount=${t.total}&for=${encodeURIComponent("Invoice "+doc.no)}&doc=${encodeURIComponent(id)}#pay">Pay ${LRTDoc.money(t.total)} now</a>`:!isInv&&payEnabled&&!["Rejected","Expired"].includes(doc.status)?`<a class="b pay" href="${payLink}">Pay advance</a>`:"")+
    `<button type="button" id="pr">Download PDF / Print</button><a class="b wa" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp us</a>`;
   document.getElementById("pr").onclick=()=>{const a=stage.querySelector(".dv");a.style.zoom="";print();fit()};
   addEventListener("beforeprint",()=>{const a=stage.querySelector(".dv");if(a)a.style.zoom=""});addEventListener("afterprint",fit);

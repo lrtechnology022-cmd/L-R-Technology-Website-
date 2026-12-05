@@ -3,8 +3,9 @@
 (function () {
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
   const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
-  const money = (n) => "₹" + r2(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const num = (n) => r2(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtN = (n) => { const v = r2(n), w = Number.isInteger(v); return v.toLocaleString("en-IN", { minimumFractionDigits: w ? 0 : 2, maximumFractionDigits: 2 }); };
+  const money = (n) => "₹" + fmtN(n);
+  const num = (n) => fmtN(n);
   const fmtD = (d) => { if (!d) return ""; const x = new Date(d + "T00:00:00"); return isNaN(x) ? esc(d) : x.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); };
 
   // Amount in words, Indian numbering (lakh, crore).
@@ -70,9 +71,12 @@
     const title = isInv ? (t.taxes.length ? "Tax Invoice" : "Invoice") : "Quotation";
     const link = opt.link || "";
     const unpaid = isInv && !["Paid", "Cancelled"].includes(doc.status);
-    const upi = isInv && unpaid && co.upi && t.total > 0
-      ? `upi://pay?pa=${encodeURIComponent(co.upi)}&pn=${encodeURIComponent(co.name || "L R Technology")}&am=${t.total.toFixed(2)}&cu=INR&tn=${encodeURIComponent(doc.no || "Invoice")}`
+    // Payment QR: unpaid invoices ask for the exact amount; quotations allow any amount (advance).
+    const payable = isInv ? unpaid && t.total > 0 : !["Rejected", "Expired"].includes(doc.status) && t.total > 0;
+    const upi = payable && co.upi
+      ? `upi://pay?pa=${encodeURIComponent(co.upi)}&pn=${encodeURIComponent(co.name || "L R Technology")}${isInv ? `&am=${t.total.toFixed(2)}` : ""}&cu=INR&tn=${encodeURIComponent((isInv ? "Invoice " : "Advance for ") + (doc.no || ""))}`
       : "";
+    const payQr = upi || (payable && opt.payLink) || "";
     const half = t.mode === "intra";
     const taxRows = t.taxes.map((g) => half
       ? `<tr><td>CGST @ ${g.rate / 2}%</td><td>${num(g.tax / 2)}</td></tr><tr><td>SGST @ ${g.rate / 2}%</td><td>${num(g.tax - r2(g.tax / 2))}</td></tr>`
@@ -91,8 +95,8 @@ ${t.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.d).replace(/\n/g, "<br
 <div class="dv-sum"><div class="dv-words"><small>Amount in words</small><b>${inWords(t.total)}</b>
 </div>
 <table class="dv-tot"><tr><td>Subtotal</td><td>${num(t.sub)}</td></tr>${t.disc ? `<tr><td>Discount</td><td>− ${num(t.disc)}</td></tr><tr><td>Taxable value</td><td>${num(t.taxable)}</td></tr>` : ""}${taxRows}${t.round ? `<tr><td>Round off</td><td>${t.round > 0 ? "+" : "−"} ${num(Math.abs(t.round))}</td></tr>` : ""}<tr class="g"><td>Total</td><td>${money(t.total)}</td></tr></table></div>
+${payQr || link ? `<div class="dv-scan${payQr && link ? "" : " one"}">${payQr ? `<section class="dv-sc pay">${qrSvg(payQr, 104)}<div><h5>Scan &amp; Pay</h5><b class="amt">${isInv ? money(t.total) : "Advance payment"}</b><p>${upi ? `Open any UPI app (GPay, PhonePe, Paytm, BHIM) and scan to pay${isInv ? " the exact amount" : " the advance amount"}.` : "Scan to pay securely online by UPI, card or net banking."}</p>${upi ? `<span class="tag">UPI ID: ${esc(co.upi)}</span>` : ""}</div></section>` : ""}${link ? `<section class="dv-sc view">${qrSvg(link, 104)}<div><h5>Scan to view online</h5><b class="amt">${esc(doc.no || title)}</b><p>Open this ${isInv ? "invoice" : "quotation"} on your phone to view it, download the PDF${payQr && !upi ? "" : isInv && unpaid ? " or pay online" : ""} and check it is genuine.</p></div></section>` : ""}</div>` : ""}
 <div class="dv-foot"><div class="dv-notes">${doc.notes ? `<div><small>Notes</small><p>${esc(doc.notes).replace(/\n/g, "<br>")}</p></div>` : ""}${doc.terms ? `<div><small>Terms &amp; conditions</small><p>${esc(doc.terms).replace(/\n/g, "<br>")}</p></div>` : ""}</div>
-<div class="dv-qrs">${upi ? `<figure>${qrSvg(upi, 96)}<figcaption><b>Scan to pay</b>Any UPI app · ${money(t.total)}</figcaption></figure>` : ""}${link ? `<figure>${qrSvg(link, 96)}<figcaption><b>Scan to ${isInv && unpaid ? "view &amp; pay" : "view &amp; verify"}</b>online copy</figcaption></figure>` : ""}</div>
 <div class="dv-sig">${sig}<b>${esc(co.sigName || "")}</b><span>${esc(co.sigTitle || "Authorised Signatory")}</span><small>For ${esc(co.name || "L R Technology Services Pvt. Ltd.")}</small></div></div>
 <footer class="dv-ft"><b>Thank you for your business!</b><span>This is a system-generated ${isInv ? "invoice" : "quotation"} and is valid without a physical signature.${link ? " Scan the QR code to view the online copy." : ""}</span>${co.website || co.phone ? `<em>${esc([co.website, co.phone].filter(Boolean).join("  ·  "))}</em>` : ""}</footer>
 </article>`;

@@ -21,7 +21,7 @@ export async function verifyMail(cfg) {
 }
 
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
-const money = (n) => "₹" + (Number(n) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (n) => { const v = Math.round((Number(n) || 0) * 100) / 100; return "₹" + v.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }); };
 const longDate = (v) => {
   const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return v || "";

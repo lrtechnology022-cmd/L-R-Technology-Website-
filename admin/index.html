@@ -142,6 +142,8 @@ body{background:var(--alt);min-height:100vh}
 .dtot .g{margin-top:4px;padding:12px 14px;border-radius:12px;background:linear-gradient(135deg,#2563eb,#0891b2);color:#fff;font-size:18px}
 .dtot .g span{color:#fff}
 .dtot small{color:var(--muted);font-size:12.5px}
+.dbot{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 -10px 30px -18px #0a1a3b88}
+.dbot span{margin-right:auto;color:var(--muted);font-size:13.5px}
 @media(max-width:1000px){.ded,.dsum{grid-template-columns:1fr}}
 @media(max-width:600px){.dg{grid-template-columns:1fr}}
 </style>
@@ -191,6 +193,9 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t??"").replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const ICONS=["users","hand","brief","tick","chart","server","share","headset","pin","clipboard","layers","cpu","code","web","app","cart","msg","sms","mail","phone","globe","search","target","shield","zap","building","calendar","dash","file","book","laptop","trend","award","truck","video","camera","tool","workflow","palette","cap","user","bell","mega"];
 const DOMAINS=INTERN.map(x=>x.t),WX="Work Experience",CDOMAINS=[WX,...DOMAINS];
+/* Company roles and departments offered on certificates (optional; you can also type your own). */
+const ROLES=["Software Developer","Senior Software Developer","Web Developer","Full Stack Developer","App Developer","UI/UX Designer","Graphic Designer","Digital Marketing Executive","SEO Executive","Social Media Executive","Content Writer","Business Development Executive","Sales Executive","Customer Support Executive","HR Executive","HR Manager","Accounts Executive","Office Administrator","Project Coordinator","Project Manager","Field Coordinator","Election Campaign Coordinator","Data Entry Operator","Team Leader","Operations Manager","Web Development Intern","App Development Intern","Software Development Intern","Digital Marketing Intern","Graphic Design Intern","HR Intern","Business Development Intern","Election Management Intern","Project Management Intern"];
+const DEPTS=["Technology","Software Development","Web Development","App Development","Design","Digital Marketing","Sales & Business Development","Customer Support","Human Resources","Accounts & Finance","Administration","Operations","Project Management","Election Management","Messaging Services"];
 /* Field: [key, label, type, required, options/placeholder] */
 const SCH={
 team:{label:"Team members",icon:"users",desc:"People shown in the Our Team section.",title:m=>m.n||"New member",sub:m=>m.r,thumb:m=>m.ph,blank:{n:"",r:"",b:"",ph:"",li:"",em:""},
@@ -199,7 +204,7 @@ vac:{label:"Job openings",icon:"brief",desc:"Vacancies on the Career → Our Ope
  fields:[["t","Job title","text",1],["d","Department","text"],["l","Location","text"],["y","Employment type","select",0,["Full Time","Part Time","Contract","Internship","Remote"]],["q","Qualifications","area"],["k","Skills","area"],["b","Description","area"]]},
 certs:{label:"Certificates",icon:"award",desc:"Internship and work experience certificates that can be checked on Career → Internship → Verify Certificate. Pick the certificate type first: Experience (for employees) or Internship. Only “Valid” ones verify. Numbers are generated automatically for each domain.",title:c=>c.no||"New certificate",sub:c=>[c.name,c.domain,c.status].filter(Boolean).join(" · "),blank:{no:"",name:"",domain:DOMAINS[0],org:"L R Technology Services Pvt. Ltd.",duration:"",date:"",status:"Valid"},search:true,
  onNew:()=>{const d=cdf!="All"&&CDOMAINS.includes(cdf)?cdf:DOMAINS[0];return {domain:d,no:nextCertNo(d),date:todayISO2()}},
- fields:[["ctype","Certificate type","select",0,["Experience","Internship"]],["no","Certificate number (automatic)","auto",1],["name","Candidate name","text",1],["domain","Internship domain","select",0,DOMAINS],["org","Organization","text"],["em","Candidate email (the certificate is sent here)","email",0,"name@example.com"],["desg","Role / designation","text",0,"e.g. Software Developer / Web Development Intern"],["dept","Department","text",0,"e.g. Technology"],["start","Start date (joining date)","date"],["end","End date (last working day)","date"],["duration","Duration (filled in from the dates)","text",0,"e.g. 2 months"],["date","Certificate issue date","date"],["status","Status","select",0,["Valid","Revoked"]]],
+ fields:[["ctype","Certificate type","select",0,["Experience","Internship"]],["no","Certificate number (automatic)","auto",1],["name","Candidate name","text",1],["domain","Internship domain","select",0,DOMAINS],["org","Organization","text"],["em","Candidate email (the certificate is sent here)","email",0,"name@example.com"],["desg","Role / designation","pick",0,ROLES],["dept","Department","pick",0,DEPTS],["start","Start date (joining date)","date"],["end","End date (last working day)","date"],["duration","Duration (filled in from the dates)","text",0,"e.g. 2 months"],["date","Certificate issue date","date"],["status","Status","select",0,["Valid","Revoked"]]],
  extra:(c,i)=>`<div class="acts f"><button type="button" class="btn b3 sm" data-csend="${i}">Preview &amp; send</button><button type="button" class="btn b1 sm" data-cview="${i}">View / print certificate</button><small style="color:var(--muted);align-self:center">${window.certSentNote?certSentNote(c):"Preview the certificate, then generate and email it to the candidate."}</small></div>`},
 logos:{label:"Client logos",icon:"building",desc:"Logos in the “Trusted by our clients” strip.",title:c=>c.n||"New client",thumb:c=>c.logo,blank:{n:"",logo:""},
  fields:[["n","Client name","text",1],["logo","Logo","image"]]},
@@ -257,6 +262,7 @@ function fieldHTML(f,v,i){const[k,l,t,r,o]=f,id=`f-${i}-${k}`,req=r?" required":
  if(t=="check")return `<label class="f chk"><input type="checkbox" data-i="${i}" data-k="${k}"${v?" checked":""}> ${l}</label>`;
  if(t=="auto"){const locked=savedCertNos().has(String(v).trim().toUpperCase());return `<label for="${id}">${l}<input id="${id}" class="autono" data-auto="${i}" value="${esc(v)}" readonly><small style="color:var(--muted);font-weight:500">${locked?"Locked: this certificate is saved, so its number and QR code stay the same.":"Set from the domain. Changing the domain updates it."}</small></label>`}
  if(t=="image")return `<div class="f"><label style="margin-bottom:7px">${l}</label><div class="img">${v?`<img src="${esc(v)}" alt="" onerror="this.outerHTML=&quot;<div class=noimg>Image missing</div>&quot;">`:`<div class="noimg">No image</div>`}<div class="ctl"><div class="row2"><label class="btn b3 sm2" style="cursor:pointer;display:inline-flex">Upload image<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-up="${i}" data-k="${k}" hidden></label>${v?`<button type="button" class="btn b4 sm2" data-clr="${i}" data-k="${k}">Remove</button>`:""}</div><small style="color:var(--muted)">PNG, JPG or WEBP. Large images are resized automatically.</small></div></div></div>`;
+ if(t=="pick")return `<label for="${id}">${l} <small style="color:var(--muted);font-weight:500">(optional)</small><input id="${id}" list="${id}-l" data-i="${i}" data-k="${k}" value="${esc(v)}" placeholder="Choose from the list or type"><datalist id="${id}-l">${o.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label>`;
  return `<label class="${t=="url"?"f":""}" for="${id}">${l}${r?" *":""}<input id="${id}" type="${t}" data-i="${i}" data-k="${k}" value="${esc(v)}"${req}${ph}></label>`}
 
 function render(){const p=$("#pane");
@@ -421,7 +427,7 @@ let DOCS=null,BILL=null,DED=null,DOCQ="",DOCF="All";
 const dtype=()=>cur=="invoices"?"invoice":"quotation";
 const today=()=>new Date().toISOString().slice(0,10);
 const addDays=(d,n)=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
-const inr=n=>"₹"+(Number(n)||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const inr=n=>{const v=Math.round((Number(n)||0)*100)/100;return "₹"+v.toLocaleString("en-IN",{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2})};
 const docLink=d=>location.origin+"/doc?id="+d.id;
 async function loadBill(){if(!BILL)BILL=await api("billing");return BILL}
 async function loadDocs(force){if(!DOCS||force)DOCS=(await api("docs")).items||[];return DOCS}
@@ -464,8 +470,10 @@ function renderDocEditor(){const p=$("#pane"),d=DED,isInv=d.type=="invoice",c=d.
    <button type="button" class="btn b4 sm2" id="dadd" style="margin-top:10px">${si("plus")} Add item</button>
    <div class="dsum"><div class="dnt"><label>Notes (shown on the document)<textarea data-k="notes" rows="2">${esc(d.notes)}</textarea></label><label>Terms &amp; conditions<textarea data-k="terms" rows="3">${esc(d.terms)}</textarea></label></div>
     <div class="dtot" id="dtot"></div></div></div>
- </div><div class="msg" id="dmsg"></div>`;
+ </div><div class="msg" id="dmsg"></div>
+ <div class="dbot"><span>${saved?"Saved documents update their online copy and QR code straight away.":"You will see a preview before the "+d.type+" is generated."}</span><button type="button" class="btn b4" id="dback2">Cancel</button><button type="button" class="btn b3" id="dsave2">${saved?"Save changes":"Save "+d.type}</button></div>`;
  drawItems();drawTot();
+ $("#dsave2").onclick=()=>saveDoc();$("#dback2").onclick=()=>$("#dback").click();
  $("#dback").onclick=()=>{if(dirtyDoc()&&!confirm("Leave without saving your changes?"))return;DED=null;render()};
  $("#dadd").onclick=()=>{d.items.push({d:"",hsn:d.items.at(-1)?.hsn||"",qty:1,unit:"",rate:0,gst:d.items.at(-1)?.gst??18});drawItems();drawTot();const r=$("#ditb").lastElementChild;r&&r.querySelector("textarea").focus()};
  p.querySelectorAll("[data-c]").forEach(el=>el.addEventListener("input",()=>{c[el.dataset.c]=el.value;if(el.dataset.c=="state"&&d.taxMode!="none"&&BILL){d.taxMode=!el.value||el.value==(BILL.state||"Odisha")?"intra":"inter";p.querySelector('[data-k="taxMode"]').value=d.taxMode;drawTot()}}));

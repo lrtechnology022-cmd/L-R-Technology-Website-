@@ -35,7 +35,7 @@ const ROUTES = [
   [/^\/api\/pay\/.+$/, pay],
   [/^\/api\/apply$/, apply],
   [/^\/api\/content$/, content],
-  [/^\/api\/wa-webhook$/, waWebhook],
+  [/^\/api\/(wa|meta)-webhook$/, waWebhook],
   [/^\/api\/media\/([^/]+)$/, media, (m) => ({ key: decodeURIComponent(m[1]) })],
   [/^\/api\/doc\/([^/]+)$/, doc, (m) => ({ id: decodeURIComponent(m[1]) })],
 ];

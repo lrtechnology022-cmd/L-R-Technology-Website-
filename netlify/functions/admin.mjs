@@ -8,7 +8,7 @@ import {
 import { getMailConfig, sealPass, verifyMail, sendMail, sendDocMail, MAIL_DEFAULTS } from "../lib/mail.mjs";
 import {
   CRM_STAGES, cleanContact, newContact, getContact, listContacts, findByPhone, saveContact, deleteContact, addAct,
-  upsertLead, normPhone, getMsgConfig, seal, reveal, personalise, sendWhatsApp, sendSMS,
+  upsertLead, normPhone, getMsgConfig, seal, reveal, personalise, sendWhatsApp, sendSMS, graphGet, syncMetaLeads,
 } from "../lib/crm.mjs";
 
 export const config = { path: "/api/admin/*" };
@@ -243,7 +243,7 @@ export default async (req, context) => {
     return json({ ok: true });
   }
 
-  if (action.startsWith("crm") || action.startsWith("messaging")) return handleCrm(req, action);
+  if (action.startsWith("crm") || action.startsWith("messaging") || action === "meta-sync") return handleCrm(req, action);
 
   if (action === "payments" && req.method === "GET") {
     const ps = payStore();
@@ -383,16 +383,45 @@ async function handleCrm(req, action) {
   }
 
   if (action === "messaging" && req.method === "GET") {
-    const c = await getMsgConfig(), w = c.wa, s = c.sms;
+    const c = await getMsgConfig(), w = c.wa, s = c.sms, m = c.meta;
     return json({
-      wa: { enabled: w.enabled, phoneId: w.phoneId, wabaId: w.wabaId, version: w.version, tplName: w.tplName, tplLang: w.tplLang, verifyToken: w.verifyToken, hasToken: !!w.token, hasAppSecret: !!w.appSecret, display: w.display || "" },
+      wa: { enabled: w.enabled, phoneId: w.phoneId, wabaId: w.wabaId, version: w.version, tplName: w.tplName, tplLang: w.tplLang, verifyToken: w.verifyToken, hasToken: !!w.token, hasAppSecret: !!w.appSecret, display: w.display || "", autoReply: w.autoReply || "" },
+      meta: { enabled: m.enabled, pageId: m.pageId, pageName: m.pageName, hasPageToken: !!m.pageToken, hasAppSecret: !!m.appSecret, waTpl: m.waTpl, waTplVar: m.waTplVar, subscribed: !!m.subscribed, lastSync: m.lastSync || "" },
       sms: { enabled: s.enabled, provider: s.provider, route: s.route, sender: s.sender, templateId: s.templateId, hasKey: !!s.key, hasUrl: !!s.url },
     });
   }
 
   if (action === "messaging" && req.method === "PUT") {
-    const cur = await getMsgConfig(), wi = b.wa || {}, si = b.sms || {};
-    const w = { ...cur.wa }, s = { ...cur.sms };
+    const cur = await getMsgConfig(), wi = b.wa || {}, si = b.sms || {}, mi = b.meta || {};
+    const w = { ...cur.wa }, s = { ...cur.sms }, m = { ...cur.meta };
+    if (b.meta) {
+      m.pageId = String(mi.pageId ?? m.pageId).trim();
+      if (m.pageId && !/^\d{5,25}$/.test(m.pageId)) return json({ error: "The Facebook Page ID should be digits only (Page → About → Page transparency, or Meta Business Suite → Settings)." }, 400);
+      m.waTpl = String(mi.waTpl ?? m.waTpl).trim().slice(0, 512);
+      m.waTplVar = mi.waTplVar !== false;
+      const ptok = String(mi.pageToken || "").trim(), apps = String(mi.appSecret || "").trim();
+      if (ptok) m.pageToken = seal(ptok);
+      if (apps) {
+        if (!/^[a-f0-9]{32}$/i.test(apps)) return json({ error: "The App secret should be 32 letters and numbers (Meta app → App settings → Basic)." }, 400);
+        m.appSecret = seal(apps);
+      }
+      m.enabled = !!mi.enabled;
+      if (m.enabled && (!m.pageId || !m.pageToken)) return json({ error: "Add the Facebook Page ID and Page access token before turning lead ads on." }, 400);
+      if (m.enabled && !m.appSecret && !w.appSecret) return json({ error: "Add the App secret of your Meta app, so we can check that leads really come from Facebook." }, 400);
+      if (m.enabled && (ptok || m.pageId !== cur.meta.pageId || !m.subscribed)) {
+        const cfg = { ...cur, meta: m };
+        try {
+          const pg = await graphGet(cfg, encodeURIComponent(m.pageId) + "?fields=name", reveal(m.pageToken));
+          m.pageName = pg.name || "";
+        } catch (e) { return json({ error: "Facebook rejected these details: " + e.message }, 400); }
+        // Ask Facebook to send this Page's lead-form submissions to our app's webhook.
+        const r = await fetch(`https://graph.facebook.com/${w.version || "v23.0"}/${encodeURIComponent(m.pageId)}/subscribed_apps?subscribed_fields=leadgen&access_token=${encodeURIComponent(reveal(m.pageToken))}`, { method: "POST" }).catch(() => null);
+        const d = r ? await r.json().catch(() => ({})) : {};
+        m.subscribed = !!(r && r.ok && d.success);
+        m.subError = m.subscribed ? "" : d.error?.message || "Could not subscribe the Page to lead events.";
+      }
+    }
+    if (b.wa && "autoReply" in wi) w.autoReply = String(wi.autoReply || "").trim().slice(0, 1000);
     if (b.wa) {
     w.phoneId = String(wi.phoneId ?? w.phoneId).trim();
     w.wabaId = String(wi.wabaId ?? w.wabaId).trim();
@@ -437,8 +466,18 @@ async function handleCrm(req, action) {
       if (s.provider === "fast2sms" && s.route === "dlt" && (!s.sender || !s.templateId)) return json({ error: "The DLT route needs your Sender ID and the DLT message ID." }, 400);
     }
     }
-    await siteStore().setJSON("messaging", { wa: w, sms: s, updated: new Date().toISOString() });
-    return json({ ok: true, display: w.display || "" });
+    await siteStore().setJSON("messaging", { wa: w, sms: s, meta: m, updated: new Date().toISOString() });
+    return json({ ok: true, display: w.display || "", pageName: m.pageName || "", subscribed: !!m.subscribed, subError: b.meta && m.enabled ? m.subError || "" : "" });
+  }
+
+  if (action === "meta-sync" && req.method === "POST") {
+    const cfg = await getMsgConfig();
+    if (!cfg.meta.pageToken) return json({ error: "Connect your Facebook Page first (Leads from ads settings)." }, 400);
+    try {
+      const r = await syncMetaLeads(cfg);
+      await siteStore().setJSON("messaging", { ...cfg, meta: { ...cfg.meta, lastSync: new Date().toISOString() } });
+      return json(r);
+    } catch (e) { return json({ error: e.message }, 400); }
   }
 
   if (action === "messaging-test" && req.method === "POST") {

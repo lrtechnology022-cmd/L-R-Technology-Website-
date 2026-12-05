@@ -5,7 +5,7 @@ import { siteStore, sealSecret, openSecret } from "./auth.mjs";
 
 export const crmStore = () => getStore({ name: "crm", consistency: "strong" });
 export const CRM_STAGES = ["Lead", "Contacted", "Proposal", "Negotiation", "Won", "Lost"];
-export const CRM_SOURCES = ["Website", "WhatsApp", "Phone call", "Walk-in", "Referral", "Social media", "Existing client", "Other"];
+export const CRM_SOURCES = ["Website", "WhatsApp", "Phone call", "Walk-in", "Referral", "Social media", "Facebook ad", "Instagram ad", "WhatsApp ad", "Existing client", "Other"];
 const ACT_KINDS = ["note", "call", "meeting", "wa-out", "wa-in", "sms-out", "stage", "enquiry", "system"];
 const MAX_ACTS = 400;
 
@@ -113,10 +113,11 @@ export async function upsertLead(data, source, actKind, actText, unread) {
 export const MSG_DEFAULTS = {
   wa: { enabled: false, phoneId: "", wabaId: "", token: "", appSecret: "", verifyToken: "", version: "v23.0", tplName: "", tplLang: "en" },
   sms: { enabled: false, provider: "fast2sms", key: "", route: "q", sender: "", templateId: "", url: "" },
+  meta: { enabled: false, pageId: "", pageName: "", pageToken: "", appSecret: "", waTpl: "", waTplVar: true, subscribed: false },
 };
 export async function getMsgConfig() {
   const s = (await siteStore().get("messaging", { type: "json" })) || {};
-  const cfg = { wa: { ...MSG_DEFAULTS.wa, ...(s.wa || {}) }, sms: { ...MSG_DEFAULTS.sms, ...(s.sms || {}) } };
+  const cfg = { wa: { ...MSG_DEFAULTS.wa, ...(s.wa || {}) }, sms: { ...MSG_DEFAULTS.sms, ...(s.sms || {}) }, meta: { ...MSG_DEFAULTS.meta, ...(s.meta || {}) } };
   if (!cfg.wa.verifyToken) {
     cfg.wa.verifyToken = crypto.randomBytes(12).toString("hex");
     await siteStore().setJSON("messaging", cfg);
@@ -225,4 +226,81 @@ export async function sendSMS(cfg, to, msg) {
     return { ok: false, error: "Could not reach the SMS provider. Please try again." };
   }
   return { ok: false, error: "Choose an SMS provider in settings." };
+}
+
+// ---------- Facebook & Instagram lead ads (Meta Lead Ads) ----------
+export async function graphGet(cfg, path, token) {
+  const sep = path.includes("?") ? "&" : "?";
+  const r = await fetch(`https://graph.facebook.com/${cfg.wa.version || "v23.0"}/${path}${sep}access_token=${encodeURIComponent(token)}`).catch(() => null);
+  if (!r) throw new Error("Could not reach Facebook. Please try again.");
+  const d = await readJSON(r);
+  if (!r.ok) {
+    const e = d.error || {};
+    throw new Error(e.code === 190 ? "The Facebook Page access token has expired or is wrong. Update it in settings." : e.error_user_msg || e.message || "Facebook error " + r.status);
+  }
+  return d;
+}
+
+const LEAD_FIELDS = "id,created_time,field_data,ad_name,adset_name,campaign_name,form_id,platform,is_organic";
+const pretty = (k) => String(k).replace(/_/g, " ").replace(/\?$/, "").replace(/^\w/,(m) => m.toUpperCase());
+
+// Turns one Meta lead into a CRM contact (or adds to the existing one with the same phone).
+// Returns "new", "updated" or "skip" (already imported).
+export async function saveMetaLead(cfg, lead, formName) {
+  const s = crmStore(), key = "ml/" + String(lead.id).replace(/\D/g, "");
+  if (!lead.id || (await s.get(key, { type: "text" }).catch(() => null))) return "skip";
+  const f = {};
+  for (const x of lead.field_data || []) f[String(x.name || "").toLowerCase()] = (x.values || []).join(", ");
+  const pick = (...ks) => { for (const k of ks) if (f[k]) return f[k]; return ""; };
+  const name = pick("full_name", "full name", "name") || [f.first_name, f.last_name].filter(Boolean).join(" ");
+  const phone = pick("phone_number", "phone", "mobile_number", "whatsapp_number", "mobile");
+  const email = pick("email", "work_email");
+  const used = new Set(["full_name", "full name", "name", "first_name", "last_name", "phone_number", "phone", "mobile_number", "whatsapp_number", "mobile", "email", "work_email", "company_name", "city"]);
+  const svcKey = Object.keys(f).find((k) => /service|interest|requirement|looking|need/.test(k));
+  const ig = String(lead.platform || "").toLowerCase() === "ig";
+  const src = ig ? "Instagram ad" : "Facebook ad";
+  const lines = Object.entries(f).filter(([k]) => !used.has(k)).map(([k, v]) => `${pretty(k)}: ${v}`);
+  const where = [lead.campaign_name && "campaign “" + lead.campaign_name + "”", lead.ad_name && "ad “" + lead.ad_name + "”"].filter(Boolean).join(", ");
+  const text = `New lead from ${ig ? "Instagram" : "Facebook"}${lead.is_organic ? " (organic)" : " ad"}${formName ? " form “" + formName + "”" : ""}${where ? " · " + where : ""}.` + (lines.length ? "\n" + lines.join("\n") : "");
+  let c = phone ? await findByPhone(phone) : null;
+  const prev = c?.phone, isNew = !c;
+  if (c) {
+    for (const [k, v] of [["name", name], ["email", email], ["company", f.company_name], ["city", f.city], ["service", svcKey && f[svcKey]]]) if (!c[k] && v) c[k] = cl(v, 140);
+  } else {
+    c = newContact({ name: name || email || phone || "Meta lead", phone, email, company: f.company_name, city: f.city, service: svcKey ? f[svcKey] : "", tags: [ig ? "Instagram" : "Facebook", lead.campaign_name].filter(Boolean) }, src);
+  }
+  addAct(c, "enquiry", text);
+  c.unread = (c.unread || 0) + 1;
+  await saveContact(c, prev);
+  await s.set(key, c.id);
+  // Optional: greet new leads on WhatsApp with an approved template.
+  const m = cfg.meta;
+  if (isNew && m.waTpl && c.phone && cfg.wa.enabled) {
+    const r = await sendWhatsApp(cfg, c.phone, { template: m.waTpl, lang: cfg.wa.tplLang, vars: m.waTplVar ? [String(c.name || "").split(" ")[0] || "there"] : [] }).catch((e) => ({ ok: false, error: e.message }));
+    addAct(c, r.ok ? "wa-out" : "system", r.ok ? `[template: ${m.waTpl}]` : "Automatic WhatsApp welcome not sent: " + r.error, r.ok ? { mid: r.id, st: "sent" } : {});
+    await saveContact(c, c.phone);
+  }
+  return isNew ? "new" : "updated";
+}
+
+export async function importMetaLead(cfg, leadId) {
+  const token = reveal(cfg.meta.pageToken);
+  if (!cfg.meta.enabled || !token) return "skip";
+  const lead = await graphGet(cfg, encodeURIComponent(leadId) + "?fields=" + LEAD_FIELDS, token);
+  let formName = "";
+  if (lead.form_id) formName = (await graphGet(cfg, encodeURIComponent(lead.form_id) + "?fields=name", token).catch(() => ({}))).name || "";
+  return saveMetaLead(cfg, lead, formName);
+}
+
+// Pulls recent leads from every lead form on the Page (used by "Fetch leads now").
+export async function syncMetaLeads(cfg) {
+  const token = reveal(cfg.meta.pageToken), m = cfg.meta;
+  if (!m.pageId || !token) throw new Error("Add the Facebook Page ID and Page access token first.");
+  const forms = (await graphGet(cfg, encodeURIComponent(m.pageId) + "/leadgen_forms?fields=id,name,status&limit=100", token)).data || [];
+  const out = { forms: forms.length, new: 0, updated: 0, skip: 0 };
+  for (const fm of forms) {
+    const leads = (await graphGet(cfg, encodeURIComponent(fm.id) + "/leads?fields=" + LEAD_FIELDS + "&limit=100", token).catch(() => ({ data: [] }))).data || [];
+    for (const l of leads.reverse()) out[await saveMetaLead(cfg, l, fm.name)]++;
+  }
+  return out;
 }

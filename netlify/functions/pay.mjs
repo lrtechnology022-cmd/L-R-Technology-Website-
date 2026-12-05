@@ -1,6 +1,6 @@
 // Public: "Pay Now" on the website. Creates Razorpay orders and verifies completed payments.
 import crypto from "node:crypto";
-import { siteStore, payStore, json, getPayConfig, openSecret, payMode, safeEqual } from "../lib/auth.mjs";
+import { siteStore, payStore, docStore, json, getPayConfig, openSecret, payMode, safeEqual } from "../lib/auth.mjs";
 
 export const config = { path: "/api/pay/*" };
 
@@ -28,6 +28,7 @@ export default async (req, context) => {
     const b = await req.json().catch(() => ({}));
     if (b.hp) return json({ error: "Invalid request." }, 400);
     const name = clip(b.name, 100), phone = clip(b.phone, 20), email = clip(b.email, 120), purpose = clip(b.purpose, 200);
+    const docId = /^[A-Za-z0-9_-]{16,40}$/.test(String(b.docId || "")) ? String(b.docId) : "";
     const rupees = Math.round(Number(b.amount) * 100) / 100;
     if (name.length < 2) return json({ error: "Please enter your full name." }, 400);
     if (!/^[0-9+\-\s]{8,20}$/.test(phone)) return json({ error: "Please enter a valid mobile number." }, 400);
@@ -56,7 +57,7 @@ export default async (req, context) => {
       console.error("Razorpay order failed", r?.status, JSON.stringify(o?.error || o).slice(0, 300));
       return json({ error: "The payment gateway could not start this payment. Please try again or contact us." }, 502);
     }
-    await payStore().setJSON(o.id, { id: o.id, receipt, created: new Date().toISOString(), amount, currency: "INR", name, phone, email, purpose, status: "Created", mode: payMode(c.keyId) });
+    await payStore().setJSON(o.id, { id: o.id, receipt, created: new Date().toISOString(), amount, currency: "INR", name, phone, email, purpose, status: "Created", mode: payMode(c.keyId), ...(docId ? { docId } : {}) });
     return json({ orderId: o.id, amount, currency: "INR", keyId: c.keyId, name: c.name, receipt });
   }
 
@@ -80,6 +81,15 @@ export default async (req, context) => {
     }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
     Object.assign(rec, { status: "Paid", paymentId: payment_id, paidAt: new Date().toISOString(), method: p?.method || "", gatewayStatus: p?.status || "" });
     await store.setJSON(order_id, rec);
+    // Paying from an invoice link: mark that invoice Paid when the full amount was received.
+    if (rec.docId) {
+      const ds = docStore();
+      const d = await ds.get(rec.docId, { type: "json" }).catch(() => null);
+      if (d && d.type === "invoice" && d.status !== "Paid" && rec.amount >= Math.round((Number(d.total) || 0) * 100) && rec.mode !== "test") {
+        Object.assign(d, { status: "Paid", paidAt: rec.paidAt, paymentRef: payment_id, updated: rec.paidAt });
+        await ds.setJSON(d.id, d);
+      }
+    }
     return json({ ok: true, paymentId: payment_id, receipt: rec.receipt, amount: rec.amount, purpose: rec.purpose, paidAt: rec.paidAt });
   }
 

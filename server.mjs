@@ -10,6 +10,7 @@ import apply from "./netlify/functions/apply.mjs";
 import content from "./netlify/functions/content.mjs";
 import media from "./netlify/functions/media.mjs";
 import pay from "./netlify/functions/pay.mjs";
+import doc from "./netlify/functions/doc.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 8080;
@@ -34,6 +35,7 @@ const ROUTES = [
   [/^\/api\/apply$/, apply],
   [/^\/api\/content$/, content],
   [/^\/api\/media\/([^/]+)$/, media, (m) => ({ key: decodeURIComponent(m[1]) })],
+  [/^\/api\/doc\/([^/]+)$/, doc, (m) => ({ id: decodeURIComponent(m[1]) })],
 ];
 
 function baseHeaders(pathname) {

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Document | L R Technology</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/css/docview.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;color:#0b1a3a}
+.tb{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#0a1a3b;color:#fff}
+.tb .who{display:flex;align-items:center;gap:10px;font-weight:800;color:#fff;text-decoration:none}
+.tb .who img{width:34px;height:32px;background:#fff;border-radius:9px;padding:3px}
+.tb .st{font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:#ffffff1f}
+.tb .st.ok{background:#16a34a;color:#fff}
+.tb .sp{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tb a.b,.tb button{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:800 14px "Plus Jakarta Sans",sans-serif;cursor:pointer;text-decoration:none}
+.tb .pay{background:linear-gradient(135deg,#4ade80,#16a34a);color:#03250f;border:0}
+.tb .wa{background:#25d366;border:0;color:#04220f}
+.stage{padding:18px 10px 40px;display:flex;justify-content:center}
+.box{max-width:520px;margin:80px auto;background:#fff;border-radius:18px;padding:28px;text-align:center;box-shadow:0 20px 40px -20px #0a1a3b66}
+.box a{color:#2563eb;font-weight:700}
+@media print{.tb{display:none}.stage{padding:0}}
+</style>
+</head>
+<body>
+<div class="tb" id="tb" hidden><a class="who" href="/"><img src="/assets/logo-mark.svg" alt="">L R Technology</a><span class="st" id="st"></span><div class="sp" id="acts"></div></div>
+<div class="stage" id="stage"><div class="box">Loading document…</div></div>
+<script src="/js/vendor/qrcode.js"></script>
+<script src="/js/docview.js"></script>
+<script>
+(async function(){
+  const q=new URLSearchParams(location.search),id=q.get("id")||"",stage=document.getElementById("stage");
+  const fail=t=>{stage.innerHTML=`<div class="box"><h2 style="margin-top:0">Document not found</h2><p>${t}</p><p><a href="/">Go to the L R Technology website</a></p></div>`};
+  if(!/^[A-Za-z0-9_-]{16,40}$/.test(id))return fail("This link is incomplete. Please check the link or scan the QR code again.");
+  let d;try{const r=await fetch("/api/doc/"+encodeURIComponent(id));d=await r.json();if(!r.ok)return fail(d.error||"This document is not available.")}catch{return fail("Could not load the document. Check your internet connection and try again.")}
+  const {doc,co,payEnabled}=d,link=location.origin+"/doc?id="+id,t=LRTDoc.totals(doc),isInv=doc.type=="invoice";
+  document.title=(isInv?"Invoice ":"Quotation ")+doc.no+" | L R Technology";
+  stage.innerHTML=LRTDoc.render(doc,co,{link});
+  const fit=()=>{const a=stage.querySelector(".dv");if(!a)return;const s=Math.min(1,(innerWidth-20)/a.offsetWidth);a.style.zoom=s<1?s:""};fit();addEventListener("resize",fit);
+  const st=document.getElementById("st");st.textContent=(isInv?"Invoice":"Quotation")+" · "+doc.status;if(doc.status=="Paid"||doc.status=="Accepted")st.classList.add("ok");
+  const unpaid=isInv&&!["Paid","Cancelled"].includes(doc.status)&&t.total>0;
+  const wa=(co.whatsapp||"919439498790").replace(/\D/g,"");
+  const msg=isInv?`Hello L R Technology, regarding invoice ${doc.no} (${LRTDoc.money(t.total)}).`:`Hello L R Technology, I would like to discuss quotation ${doc.no} (${LRTDoc.money(t.total)}).`;
+  document.getElementById("acts").innerHTML=(unpaid&&payEnabled?`<a class="b pay" href="/?amount=${t.total}&for=${encodeURIComponent("Invoice "+doc.no)}&doc=${encodeURIComponent(id)}#pay">Pay ${LRTDoc.money(t.total)} now</a>`:"")+
+   `<button type="button" id="pr">Download PDF / Print</button><a class="b wa" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp us</a>`;
+  document.getElementById("pr").onclick=()=>{const a=stage.querySelector(".dv");a.style.zoom="";print();fit()};
+  addEventListener("beforeprint",()=>{const a=stage.querySelector(".dv");if(a)a.style.zoom=""});addEventListener("afterprint",fit);
+  document.getElementById("tb").hidden=false;
+  if(q.get("print")=="1")setTimeout(()=>print(),600);
+})();
+</script>
+</body>
+</html>

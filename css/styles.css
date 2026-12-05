@@ -538,3 +538,11 @@ nav#nv .nvc a.el:hover::before,nav#nv .nvc a.el:focus-visible::before{left:135%}
 }
 @media(prefers-reduced-motion:reduce){.nvh,nav#nv .nvc a.el,nav#nv .nvc a.el::before{transition:none}}
 @media(max-width:960px){nav#nv{background:linear-gradient(180deg,#0b1c40,#081634)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 24px 40px -12px #000c}}
+/* Contact form thank-you */
+#fm{position:relative}
+.thx{text-align:center;padding:26px 10px;animation:in .45s both}
+.thx-i{display:inline-grid;place-items:center;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#4ade80,#16a34a);color:#fff;font-size:36px;box-shadow:0 16px 30px -12px #16a34a}
+.thx h3{margin:16px 0 8px;font-size:26px}
+.thx p{margin:0 auto 10px;max-width:440px;color:var(--muted);line-height:1.65}
+.thx .thx-s{font-size:14px}
+.thx a{color:var(--blue);font-weight:700}

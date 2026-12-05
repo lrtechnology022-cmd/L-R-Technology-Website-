@@ -114,7 +114,14 @@ function body(){return`Name: ${$("#n").value}\nPhone: ${$("#p").value}\nEmail: $
 function ok(){let g=true;const m=$("#ok");m.style.display="none";[["#n","Please enter your name."],["#p","Please enter a phone number we can call."]].forEach(([s,t])=>{const el=$(s),bad=el.value.trim().length<(s=="#p"?7:2);el.nextElementSibling.textContent=bad?t:"";if(bad)g=false});
 const e=$("#e");const be=e.value&&!/^\S+@\S+\.\S+$/.test(e.value);e.nextElementSibling.textContent=be?"Enter a valid email address.":"";if(be)g=false;
 if(g&&!$("#c").checked){g=false;m.style.display="block";m.style.color="#ef4444";m.style.background="#ef44441a";m.textContent="Please tick the consent box to continue."}return g}
-$("#fm").addEventListener("submit",e=>{e.preventDefault();if(!ok())return;const m=$("#ok");m.style.color="";m.style.background="";m.style.display="block";m.textContent="Your email app should open with the details. You can also reach us on WhatsApp.";location.href=`mailto:info@lrtechnology.in?subject=${encodeURIComponent("Enquiry: "+$("#s").value)}&body=${encodeURIComponent(body())}`});
+$("#fm").addEventListener("submit",async e=>{e.preventDefault();if(!ok())return;const f=$("#fm"),m=$("#ok"),btn=f.querySelector("[type=submit]"),label=btn.innerHTML;
+ btn.disabled=true;btn.textContent="Sending…";
+ try{const r=await fetch("/api/apply",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({type:"contact",data:{name:$("#n").value.trim(),phone:$("#p").value.trim(),email:$("#e").value.trim(),service:$("#s").value,msg:$("#m").value.trim(),hp:(f.querySelector("[name=hp]")||{}).value||""}})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Could not send your message.");
+  const first=$("#n").value.trim().split(" ")[0];
+  f.innerHTML=`<div class="thx f"><span class="thx-i">${I("check")}</span><h3>Thank you${first?", "+esc(first):""}!</h3><p>We have received your enquiry${$("#s").value?` about <b>${esc($("#s").value)}</b>`:""}. Our team will contact you shortly, usually within one working day.</p><p class="thx-s">For anything urgent, call <a href="tel:+919439498790">+91 94394 98790</a> or <a href="https://wa.me/919439498790" target="_blank" rel="noopener">message us on WhatsApp</a>.</p></div>`;
+  f.scrollIntoView({block:"center",behavior:"smooth"})}
+ catch(err){m.style.display="block";m.style.color="#ef4444";m.style.background="#ef44441a";m.innerHTML=esc(err.message)+' Please try again, or <a href="https://wa.me/919439498790" target="_blank" rel="noopener" style="text-decoration:underline">send it on WhatsApp</a>.';btn.disabled=false;btn.innerHTML=label}});
 $("#wa").onclick=()=>{if(ok())window.open("https://wa.me/919439498790?text="+encodeURIComponent("Hello L R Technology,\n"+body()),"_blank")};
 
 /* ---------- Generic form builder (career, partner, election) ---------- */
@@ -253,7 +260,7 @@ function formDialog(form,small,headFn,opts={}){const d=document.createElement("d
   const v=Number(d.amount);if(!(v>=c.min&&v<=c.max)){msg(`Please enter an amount between ${fmt(c.min)} and ${fmt(c.max)}.`);amt.focus();return}
   btn.disabled=true;const label=btn.innerHTML;btn.textContent="Opening secure payment…";
   try{await loadRzp();
-   const r=await fetch("/api/pay/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:d.name,phone:d.phone,email:d.email,amount:v,purpose:d.purpose,hp:d.hp})});const o=await r.json();if(!r.ok)throw new Error(o.error||"Could not start the payment.");
+   const r=await fetch("/api/pay/order",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:d.name,phone:d.phone,email:d.email,amount:v,purpose:d.purpose,hp:d.hp,docId:new URLSearchParams(location.search).get("doc")||""})});const o=await r.json();if(!r.ok)throw new Error(o.error||"Could not start the payment.");
    let failText="";await new Promise((res)=>{const rz=new Razorpay({key:o.keyId,order_id:o.orderId,amount:o.amount,currency:o.currency,name:o.name,description:d.purpose.slice(0,250),image:location.origin+"/assets/logo-mark.svg",prefill:{name:d.name,contact:d.phone,email:d.email},notes:{purpose:d.purpose.slice(0,250)},theme:{color:"#2563eb"},
      handler:async resp=>{openPay();msg("Confirming your payment…",true);try{const vr=await fetch("/api/pay/verify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({order_id:resp.razorpay_order_id,payment_id:resp.razorpay_payment_id,signature:resp.razorpay_signature})});const vd=await vr.json();if(!vr.ok)throw new Error(vd.error);
        f.querySelectorAll("label,.cta").forEach(x=>x.hidden=true);msg(`<b style="font-size:17px">Payment successful. Thank you!</b><br>Amount: <b>${fmt(vd.amount/100)}</b><br>For: ${esc(vd.purpose)}<br>Payment reference: <b>${esc(vd.paymentId)}</b><br>Receipt number: <b>${esc(vd.receipt)}</b><br><small>Please keep the payment reference for your records.</small>`,true)}

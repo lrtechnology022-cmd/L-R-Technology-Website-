@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import {
   siteStore, mediaStore, appsStore, json, safeEqual, signSession, readSession, hashPassword, checkPassword,
   APP_FIELDS, APP_STATUSES, cleanApp, newAppId, payStore, getPayConfig, sealSecret, openSecret, payMode, PAY_DEFAULTS,
+  docStore, cleanDoc, fyOf, listDocs, BILL_DEFAULTS,
 } from "../lib/auth.mjs";
 
 export const config = { path: "/api/admin/*" };
@@ -135,6 +136,52 @@ export default async (req, context) => {
     });
     return json({ ok: true, mode: payMode(keyId) });
   }
+  // ---------- Quotations and invoices ----------
+  if (action === "billing" && req.method === "GET") return json({ ...BILL_DEFAULTS, ...((await store.get("billing", { type: "json" })) || {}) });
+  if (action === "billing" && req.method === "PUT") {
+    const b = await req.json().catch(() => ({}));
+    const out = {};
+    for (const k of Object.keys(BILL_DEFAULTS)) out[k] = String(b[k] ?? "").trim().slice(0, k.endsWith("Terms") || k === "address" ? 1500 : 120);
+    if (out.upi && !/^[\w.\-]{2,256}@[A-Za-z][\w.\-]{1,64}$/.test(out.upi)) return json({ error: "The UPI ID does not look right (for example: lrtechnology@okaxis)." }, 400);
+    if (out.gstin && !/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/i.test(out.gstin)) return json({ error: "The GSTIN should be 15 characters, for example 21ABCDE1234F1Z5." }, 400);
+    out.gstin = out.gstin.toUpperCase();
+    out.pan = out.pan.toUpperCase();
+    await store.setJSON("billing", out);
+    return json({ ok: true });
+  }
+  if (action === "docs") {
+    const ds = docStore();
+    if (req.method === "GET") return json({ items: (await listDocs()).filter((d) => !d.deleted) });
+    const b = await req.json().catch(() => ({}));
+    if (req.method === "POST") {
+      const clean = cleanDoc(b.doc || {});
+      const fy = fyOf(clean.date), code = clean.type === "invoice" ? "INV" : "QT", pre = `LRT/${code}/${fy}/`;
+      const all = await listDocs();
+      const max = Math.max(0, ...all.filter((d) => String(d.no || "").startsWith(pre)).map((d) => parseInt(String(d.no).slice(pre.length), 10) || 0));
+      const id = crypto.randomBytes(15).toString("base64url");
+      const now = new Date().toISOString();
+      const doc = { id, no: pre + String(max + 1).padStart(4, "0"), ...clean, created: now, updated: now };
+      await ds.setJSON(id, doc);
+      return json({ doc });
+    }
+    const id = String(b.id || b.doc?.id || "");
+    if (!/^[A-Za-z0-9_-]{16,40}$/.test(id)) return json({ error: "Invalid document." }, 400);
+    const cur = await ds.get(id, { type: "json" });
+    if (!cur || cur.deleted) return json({ error: "Document not found." }, 404);
+    if (req.method === "PUT") {
+      const clean = cleanDoc(b.doc || {}, cur.type);
+      const doc = { ...cur, ...clean, id: cur.id, no: cur.no, type: cur.type, created: cur.created, updated: new Date().toISOString() };
+      if (doc.type === "invoice" && doc.status === "Paid" && !doc.paidAt) doc.paidAt = doc.updated;
+      if (doc.status !== "Paid") delete doc.paidAt;
+      await ds.setJSON(id, doc);
+      return json({ doc });
+    }
+    if (req.method === "DELETE") {
+      await ds.delete(id);
+      return json({ ok: true });
+    }
+  }
+
   if (action === "payments" && req.method === "GET") {
     const ps = payStore();
     const { blobs } = await ps.list();

@@ -243,8 +243,12 @@ footer .fg a{display:block;padding:4px 0;font-size:14.5px;transition:color .2s,t
 footer .fg a:hover{color:#fff;transform:translateX(3px)}
 footer p{font-size:14.5px;margin:0 0 10px}
 footer .fg a.flogo{display:inline-block;transform:none;background:#fff;border-radius:18px;padding:10px 16px;box-shadow:0 16px 30px -16px #000}.flogo img{display:block;width:170px;height:auto}
-.fb .lrc a{color:#fff;font-weight:700}
-.fb .lrc a:hover{color:var(--green)}
+/* L R TECHNOLOGY credit (colourful brand name, WhatsApp link) */
+.lrb{font-weight:800;letter-spacing:.04em;text-decoration:none;background:linear-gradient(90deg,#2f5fc4,#7c3aed,#03a84e);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}
+.lrw{font-weight:700;text-decoration:none;color:#0f8a45!important}
+.lrb:hover,.lrw:hover{filter:brightness(1.2)}
+.lrd .lrb{background-image:linear-gradient(90deg,#7aa7ff,#c9a6ff,#3fe08f)}
+.lrd .lrw{color:#3fe08f!important}
 .fb{border-top:1px solid #ffffff1f;margin-top:44px;padding-top:22px;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 /* Floating actions */

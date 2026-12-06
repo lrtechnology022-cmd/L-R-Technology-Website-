@@ -14,6 +14,12 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 .pvs{display:flex;justify-content:center}
 .pvb iframe{width:100%;height:100%;border:0;background:#d9dfeb;display:block}
 .pvn{font-size:13px;color:#b45309;font-weight:700}
+.pvdz{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--soft)}
+.pvdz>span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.pvdz button{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--text);font:700 13px inherit;font-family:inherit;cursor:pointer}
+.pvdz button i{width:34px;height:24px;border-radius:7px;flex:none;box-shadow:inset 0 0 0 1px #0002}
+.pvdz button:hover{border-color:var(--blue)}
+.pvdz button.on{border-color:var(--blue);background:#2563eb1a;box-shadow:0 0 0 2px #2563eb40}
 .pli{width:100%;border-collapse:collapse;min-width:760px}
 .pli th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:0 5px 8px}
 .pli td{padding:3px 5px;vertical-align:top}
@@ -63,21 +69,37 @@ function certSentNote(c){if(CERTMAIL===null){CERTMAIL={};api("cert-mail").then(r
 pane.addEventListener("click",async e=>{const b=e.target.closest("[data-csend]");if(!b||cur!="certs")return;const c=DATA.certs[+b.dataset.csend];
  if(!String(c.no).trim()||!String(c.name).trim()){toast("Enter the candidate name first.",1);return}
  await loadMailCfg();const em=String(c.em||"").trim(),okEm=/^\S+@\S+\.\S+$/.test(em),mailOn=!!(MAILCFG&&MAILCFG.enabled);
- const saved=JSON.parse(SAVED.certs).some(x=>JSON.stringify(x)==JSON.stringify(c));sessionStorage.setItem("lrt-cert-preview",JSON.stringify({...c,_draft:!saved}));
+ const isSaved=()=>JSON.parse(SAVED.certs).some(x=>JSON.stringify(x)==JSON.stringify(c));let saved=isSaved(),changed=false;
+ const store=()=>sessionStorage.setItem("lrt-cert-preview",JSON.stringify({...c,_draft:!saved}));store();
  const note=c.status!="Valid"?"This certificate is not Valid, so it cannot be sent.":!okEm?"Add the candidate email address to send it.":!mailOn?"Email is not set up yet: Billing settings → Email.":"";
  const canSend=okEm&&mailOn&&c.status=="Valid";
+ const acts=()=>`${canSend?`<button type="button" class="btn b3 sm" data-go="send">${saved?"Send":"Generate &amp; send"} to ${esc(em)}</button>`:""}<button type="button" class="btn ${canSend?"b4":"b3"} sm" data-go="only">${saved?"Close":"Generate only"}</button>${saved?"":`<button type="button" class="btn b4 sm" data-go="back">Back to edit</button>`}`;
+ const cur0=CERT_DESIGNS.some(d=>d[0]==c.design)?c.design:CERT_DESIGNS[0][0];
  const dl=document.createElement("dialog");dl.className="pvd";
- dl.innerHTML=`<div class="pvh"><div><b>Preview ${esc(c.no)} · ${esc(c.name)}</b><small>${c.domain==WX?"Work experience certificate":"Internship certificate"}. Check the details before you generate it.${note?`<br><span class="pvn">${note}</span>`:""}</small></div>
- <div class="pva">${canSend?`<button type="button" class="btn b3 sm" data-go="send">Generate &amp; send to ${esc(em)}</button>`:""}<button type="button" class="btn ${canSend?"b4":"b3"} sm" data-go="only">${saved?"Close":"Generate only"}</button>${saved?"":`<button type="button" class="btn b4 sm" data-go="back">Back to edit</button>`}</div></div>
+ dl.innerHTML=`<div class="pvh"><div><b>Preview ${esc(c.no)} · ${esc(c.name)}</b><small>${c.domain==WX?"Work experience certificate":"Internship certificate"}. Choose a design below, check the details, then generate it.${note?`<br><span class="pvn">${note}</span>`:""}</small></div>
+ <div class="pva">${acts()}</div></div>
+ <div class="pvdz"><span>Design</span>${CERT_DESIGNS.map(([n,bg])=>`<button type="button" data-dz="${esc(n)}" class="${n==cur0?"on":""}" title="Show this design"><i style="background:${bg}"></i>${esc(n)}</button>`).join("")}</div>
  <div class="pvb" style="padding:0"><iframe src="/certificate?no=${encodeURIComponent(c.no.trim())}&embed=1" title="Certificate preview"></iframe></div>`;
- document.body.appendChild(dl);dl.showModal();dl.onclose=()=>dl.remove();
- dl.querySelectorAll("[data-go]").forEach(x=>x.onclick=async()=>{const go=x.dataset.go;if(go=="back"||(go=="only"&&saved)){dl.close();return}
+ document.body.appendChild(dl);dl.showModal();dl.onclose=()=>{dl.remove();if(changed&&cur=="certs")render()};
+ dl.querySelectorAll("[data-dz]").forEach(z=>z.onclick=()=>{const n=z.dataset.dz;if(n==(c.design||CERT_DESIGNS[0][0]))return;
+  c.design=n;changed=true;saved=isSaved();store();dl.querySelectorAll("[data-dz]").forEach(y=>y.classList.toggle("on",y==z));
+  dl.querySelector(".pva").innerHTML=acts();wire();const f=dl.querySelector("iframe");f.src=f.src.split("#")[0].replace(/&r=\d+/,"")+"&r="+Date.now();side()});
+ const wire=()=>dl.querySelectorAll("[data-go]").forEach(x=>x.onclick=async()=>{const go=x.dataset.go;if(go=="back"||(go=="only"&&saved)){dl.close();return}
   x.disabled=true;x.textContent="Generating…";
   try{if(dirty("certs")){await $("#save").onclick();if(dirty("certs"))throw new Error("Could not save the certificates. Check the highlighted fields.")}
    if(go=="send"){x.textContent="Sending…";await api("cert-mail",{method:"POST",body:JSON.stringify({no:c.no})});CERTMAIL=CERTMAIL||{};CERTMAIL[String(c.no).trim().toUpperCase()]=new Date().toISOString();toast("Certificate "+c.no+" generated and emailed to "+em+".")}
    else toast("Certificate "+c.no+" generated.");
-   dl.close();render()}
-  catch(err){toast(err.message,1);x.disabled=false;x.textContent=go=="send"?"Generate & send to "+em:"Generate only"}})});
+   changed=false;dl.close();render()}
+  catch(err){toast(err.message,1);x.disabled=false;x.textContent=go=="send"?"Generate & send to "+em:"Generate only"}});
+ wire()});
+/* Certificate designs offered in the preview: name and a small colour sample. */
+const CERT_DESIGNS=[
+ ["Modern corporate","linear-gradient(90deg,#0a1a3b 0 40%,#16a34a 40% 46%,#fff 46%)"],
+ ["Navy & gold formal","linear-gradient(#fffdf6,#fffdf6) padding-box,linear-gradient(135deg,#0d1f45,#b08a3e) border-box;border:3px solid transparent"],
+ ["Original colourful","linear-gradient(135deg,#0a1a3b 0 22%,#2563eb 22% 32%,#b8892d 32% 36%,#fff 36%)"],
+ ["Black & gold premium","linear-gradient(135deg,#d4af37 0 18%,#141418 18% 82%,#d4af37 82%)"],
+ ["Minimal clean","linear-gradient(#fff,#fff) padding-box,linear-gradient(#d1d5db,#d1d5db) border-box;border:2px solid transparent"],
+ ["Bold geometric","linear-gradient(135deg,#2563eb 0 22%,#16a34a 22% 32%,#fff 32% 72%,#0a1a3b 72%)"]];
 
 /* ---------- Billing settings: price list and email ---------- */
 const PRESETS={gmail:["Gmail","smtp.gmail.com",465],zoho:["Zoho Mail","smtp.zoho.in",465],hostinger:["Hostinger","smtp.hostinger.com",465],godaddy:["GoDaddy","smtpout.secureserver.net",465],outlook:["Outlook / Microsoft 365","smtp.office365.com",587]};

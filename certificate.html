@@ -500,7 +500,7 @@ function render(c,draft){
  $("#stage").innerHTML=`<div class="scaler" id="sc">${({F:htmlF,C:htmlC,B:htmlB,N:htmlN,G:htmlG}[kind]||htmlM)(x)}</div>`;
  fit();
 }
-function fit(){const sc=$("#sc");if(!sc)return;const w=sc.firstElementChild.offsetWidth,h=sc.firstElementChild.offsetHeight,avail=Math.min(window.innerWidth-40,1400),s=Math.min(1,avail/w);sc.style.transform=`scale(${s})`;sc.style.width=w*s+"px";sc.style.height=h*s+"px"}
+function fit(){const sc=$("#sc");if(!sc)return;const w=sc.firstElementChild.offsetWidth,h=sc.firstElementChild.offsetHeight,avail=Math.min(window.innerWidth-40,1400),emb=new URLSearchParams(location.search).get("embed")=="1",s=Math.min(1,avail/w,emb?(window.innerHeight-40)/h:9);sc.style.transform=`scale(${s})`;sc.style.width=w*s+"px";sc.style.height=h*s+"px"}
 addEventListener("resize",fit);
 $("#pr").onclick=async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));window.print()};
 boot().catch(err=>fail(`<h2>Something went wrong</h2><p>${esc(err.message)}</p><a href="/admin/">Back to admin</a>`));

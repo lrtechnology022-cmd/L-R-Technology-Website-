@@ -25,39 +25,41 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#d9dfeb;col
 .msgbox{max-width:520px;margin:80px auto;background:#fff;border-radius:18px;padding:28px;text-align:center;box-shadow:0 20px 40px -20px #0a1a3b66}
 .msgbox a{color:#2563eb;font-weight:700}
 
-/* ---------- Certificate (A4 landscape), formal navy and gold ---------- */
-.cert{--navy:#0d1f45;--gold:#b08a3e;--gold2:#e2c675;--ink:#2a3550;position:relative;width:297mm;height:210mm;background:#fffdf6;overflow:hidden;box-shadow:0 30px 60px -20px #0a1a3b80}
+/* ---------- Certificate (A4 landscape), modern corporate ---------- */
+.cert{--navy:#0a1a3b;--blue:#2563eb;--green:#16a34a;--ink:#2b3650;position:relative;width:297mm;height:210mm;background:#fff;overflow:hidden;box-shadow:0 30px 60px -20px #0a1a3b80;font-family:"Plus Jakarta Sans",sans-serif}
 .cert .bg{position:absolute;inset:0;width:100%;height:100%}
-.wm{position:absolute;left:50%;top:53%;width:95mm;transform:translate(-50%,-50%);opacity:.05}
-.body{position:absolute;inset:23mm 30mm 19mm;display:flex;flex-direction:column;align-items:center;text-align:center}
-.hd{display:flex;align-items:center;gap:4mm}
-.hd img{height:15mm;width:auto}
-.hd .co{text-align:left}
-.hd .co b{display:block;font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:13pt;letter-spacing:.08em;color:var(--navy)}
-.hd .co span{display:block;font-size:7pt;letter-spacing:.36em;color:var(--gold);font-weight:700;margin-top:.6mm}
-.ttl{margin-top:7mm;font-family:"Cinzel",Georgia,serif;font-weight:700;font-size:40pt;letter-spacing:.16em;line-height:1;color:var(--navy);padding-left:.16em}
-.sub{display:flex;align-items:center;gap:4mm;margin-top:2.5mm;font-family:"Cinzel",Georgia,serif;font-weight:600;font-size:12.5pt;letter-spacing:.3em;color:var(--gold)}
-.sub::before,.sub::after{content:"";width:22mm;height:.3mm;background:linear-gradient(90deg,transparent,var(--gold))}
-.sub::after{transform:scaleX(-1)}
-.pre{margin-top:8mm;font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:12.5pt;color:#55627f}
-.nm{margin-top:1.5mm;font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:31pt;line-height:1.25;color:var(--navy);padding:0 12mm 1.2mm;min-width:150mm;position:relative}
-.nm::after{content:"";position:absolute;left:0;right:0;bottom:0;height:.35mm;background:linear-gradient(90deg,transparent,var(--gold) 15%,var(--gold) 85%,transparent)}
-.txt{margin-top:6mm;max-width:226mm;font-family:"Cinzel",Georgia,serif;font-size:11.4pt;line-height:1.8;color:var(--ink)}
+.band{position:absolute;left:0;top:0;bottom:0;width:66mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:16mm 0 13mm;color:#fff;text-align:center}
+.band .lm{width:30mm;height:30mm;border-radius:7mm;background:#fff;display:grid;place-items:center;box-shadow:0 4mm 8mm -4mm #0008}
+.band .lm img{width:21mm;height:auto}
+.band .seal{width:44mm;height:52mm}
+.band .qr{width:29mm;height:29mm;padding:1.8mm;background:#fff;border-radius:3mm}
+.band .qr svg{width:100%;height:100%;display:block}
+.band .sc{display:block;margin-top:2mm;font-size:7pt;letter-spacing:.08em;color:#c7d5f5;line-height:1.4}
+.wm{position:absolute;right:-18mm;top:50%;width:120mm;transform:translateY(-50%);opacity:.04}
+.body{position:absolute;left:82mm;right:22mm;top:15mm;bottom:15mm;display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:6mm;padding-bottom:5mm;border-bottom:.3mm solid #e3e8f2}
+.hd .co b{display:block;font-weight:800;font-size:14pt;letter-spacing:.04em;color:var(--navy)}
+.hd .co span{display:block;font-size:7.5pt;letter-spacing:.32em;color:var(--green);font-weight:800;margin-top:.8mm}
+.hd .no{text-align:right;font-size:7pt;letter-spacing:.16em;text-transform:uppercase;color:#7b879f}
+.hd .no b{display:block;margin-top:.8mm;font-size:10.5pt;letter-spacing:.04em;color:var(--navy);text-transform:none}
+.ttl{margin-top:9mm;font-weight:800;font-size:44pt;line-height:.95;letter-spacing:.05em;color:var(--navy)}
+.sub{display:flex;align-items:center;gap:3mm;margin-top:3mm;font-weight:800;font-size:12pt;letter-spacing:.32em;color:var(--blue)}
+.sub::before{content:"";width:12mm;height:1.2mm;border-radius:1mm;background:linear-gradient(90deg,var(--blue),var(--green))}
+.pre{margin-top:8mm;font-size:11.5pt;color:#6b7690}
+.nm{margin-top:1.5mm;font-weight:800;font-size:32pt;line-height:1.15;color:var(--navy);letter-spacing:-.01em}
+.nm::after{content:"";display:block;width:34mm;height:1.3mm;margin-top:2.5mm;border-radius:1mm;background:linear-gradient(90deg,var(--green),var(--blue))}
+.txt{margin-top:5mm;max-width:186mm;font-family:"Cinzel",Georgia,serif;font-size:10.6pt;line-height:1.78;color:var(--ink)}
 .txt b{font-weight:700;color:var(--navy);white-space:nowrap}
-.hl{font-weight:700;color:var(--gold)}
-.ft{position:absolute;left:7mm;right:7mm;bottom:0;display:grid;grid-template-columns:1fr 44mm 1fr;align-items:end;gap:8mm}
-.meta{display:flex;align-items:flex-end;gap:3.5mm;text-align:left;font-size:8pt;color:#55627f}
-.meta dl{margin:0;display:grid;gap:1.1mm}
-.meta dt{font-size:6.5pt;letter-spacing:.18em;text-transform:uppercase;color:#8a8170}
-.meta dd{margin:0 0 .8mm;font-weight:800;color:var(--navy);font-size:9pt}
-.qr{width:24mm;height:24mm;padding:1.4mm;border:.3mm solid var(--gold);background:#fff;flex:none}
-.qr svg{width:100%;height:100%;display:block}
-.meta .sc{display:block;font-size:6.5pt;color:#8a8170;line-height:1.4}
-.seal{width:42mm;height:50mm;justify-self:center;margin-bottom:-4mm}
-.sig{text-align:center;font-size:8.5pt;color:#55627f;letter-spacing:.04em}
-.sig .ln{height:14mm;border-bottom:.3mm solid var(--navy);margin:0 8mm 2mm;display:flex;align-items:flex-end;justify-content:center}
-.sig .ln img{max-height:16mm;max-width:60mm;margin-bottom:-2.5mm}
-.sig b{display:block;font-family:"Cinzel",Georgia,serif;color:var(--navy);font-size:10.5pt;letter-spacing:.06em}
+.hl{font-weight:700;color:var(--blue)}
+.ft{margin-top:auto;display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8mm;align-items:end}
+.ft .f{border-top:.35mm solid #d5dcea;padding-top:2.2mm}
+.ft .f small{display:block;font-size:6.8pt;letter-spacing:.18em;text-transform:uppercase;color:#7b879f}
+.ft .f b{display:block;margin-top:.8mm;font-size:10pt;color:var(--navy)}
+.sig{text-align:center}
+.sig .ln{height:15mm;display:flex;align-items:flex-end;justify-content:center;border-bottom:.35mm solid var(--navy);margin-bottom:2mm}
+.sig .ln img{max-height:17mm;max-width:62mm;margin-bottom:-2.5mm}
+.sig b{display:block;font-size:10.5pt;color:var(--navy)}
+.sig span{display:block;font-size:8pt;color:#6b7690;margin-top:.5mm}
 .void{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
 .void span{transform:rotate(-18deg);font:800 70pt "Plus Jakarta Sans",sans-serif;color:#ef444455;border:2mm solid #ef444455;padding:2mm 10mm;border-radius:4mm;letter-spacing:.1em}
 @media print{
@@ -112,22 +114,23 @@ async function boot(){
  render(c,draft||!saved);
 }
 
-function seal(t){const pts=[];for(let i=0;i<60;i++){const a=i/60*Math.PI*2,r=i%2?44:49;pts.push((60+r*Math.cos(a)).toFixed(2)+","+(58+r*Math.sin(a)).toFixed(2))}
- return `<svg class="seal" viewBox="0 0 120 142" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc8f"/><stop offset=".5" stop-color="#c79a45"/><stop offset="1" stop-color="#8f6a26"/></linearGradient><path id="sp" d="M60 58m-31 0a31 31 0 1 1 62 0a31 31 0 1 1-62 0"/></defs>
- <path d="M38 92l-12 46 14-8 9 12 10-44z" fill="#0d1f45"/><path d="M82 92l12 46-14-8-9 12-10-44z" fill="#0d1f45"/><path d="M40 96l-8 33 8-5" fill="none" stroke="#c79a45" stroke-width="1"/><path d="M80 96l8 33-8-5" fill="none" stroke="#c79a45" stroke-width="1"/>
- <polygon points="${pts.join(" ")}" fill="url(#sg)"/><circle cx="60" cy="58" r="40" fill="#0d1f45"/><circle cx="60" cy="58" r="37.5" fill="none" stroke="#e2c675" stroke-width=".8"/><circle cx="60" cy="58" r="24" fill="none" stroke="#e2c675" stroke-width=".6"/>
- <text font-family="Cinzel,serif" font-size="7" font-weight="700" fill="#f3dc8f"><textPath href="#sp" startOffset="0" textLength="190" lengthAdjust="spacing">L R TECHNOLOGY • ${t} •</textPath></text>
- <circle cx="60" cy="58" r="21" fill="#fffdf6"/><image href="/assets/logo-mark.svg" x="45" y="44" width="30" height="28"/></svg>`}
+function seal(t){const pts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=i%2?44.5:49;pts.push((60+r*Math.cos(a)).toFixed(2)+","+(58+r*Math.sin(a)).toFixed(2))}
+ return `<svg class="seal" viewBox="0 0 120 142" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient><path id="sp" d="M60 58m-31 0a31 31 0 1 1 62 0a31 31 0 1 1-62 0"/></defs>
+ <path d="M40 92l-11 44 13-7 8 11 9-42z" fill="#16a34a"/><path d="M80 92l11 44-13-7-8 11-9-42z" fill="#16a34a"/>
+ <polygon points="${pts.join(" ")}" fill="url(#sg)"/><circle cx="60" cy="58" r="40" fill="#fff"/><circle cx="60" cy="58" r="37" fill="none" stroke="#2563eb" stroke-width="1.2"/><circle cx="60" cy="58" r="24" fill="none" stroke="#2563eb" stroke-width=".6" stroke-dasharray="1.5 1.5"/>
+ <text font-family="Plus Jakarta Sans,sans-serif" font-size="7" font-weight="800" fill="#0a1a3b"><textPath href="#sp" startOffset="0" textLength="190" lengthAdjust="spacing">L R TECHNOLOGY • ${t} •</textPath></text>
+ <image href="/assets/logo-mark.svg" x="45" y="44" width="30" height="28"/></svg>`}
 
-function corner(){return `<path d="M0 0h26v1.2H1.2V26H0z" fill="#b08a3e"/><path d="M4 4h16M4 4v16" stroke="#b08a3e" stroke-width=".5"/><path d="M6 6c6 0 9 3 9 9M6 6c0 6 3 9 9 9" fill="none" stroke="#b08a3e" stroke-width=".55"/><circle cx="6" cy="6" r="1.4" fill="#b08a3e"/><path d="M11 3.2l1.2 1.2-1.2 1.2-1.2-1.2zM3.2 11l1.2 1.2-1.2 1.2-1.2-1.2z" fill="#b08a3e"/>`}
-function bg(){const c=corner();return `<svg class="bg" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true"><defs>
- <pattern id="gl" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 5c2.5-3 5-3 7.5 0S12.5 8 15 5M-5 5c2.5-3 5-3 7.5 0" fill="none" stroke="#b08a3e" stroke-opacity=".09" stroke-width=".3"/></pattern>
- <radialGradient id="vg" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#fffdf6" stop-opacity="0"/><stop offset="1" stop-color="#efe3c4" stop-opacity=".7"/></radialGradient></defs>
- <rect width="297" height="210" fill="#fffdf6"/><rect width="297" height="210" fill="url(#vg)"/>
- <rect x="6" y="6" width="285" height="198" fill="none" stroke="#0d1f45" stroke-width="3.2"/>
- <rect x="9.2" y="9.2" width="278.6" height="191.6" fill="none" stroke="#b08a3e" stroke-width=".6"/>
- <rect x="12" y="12" width="273" height="186" fill="url(#gl)" stroke="#b08a3e" stroke-width=".25"/>
- <g transform="translate(13 13)">${c}</g><g transform="translate(284 13) scale(-1 1)">${c}</g><g transform="translate(13 197) scale(1 -1)">${c}</g><g transform="translate(284 197) scale(-1 -1)">${c}</g>
+function bg(){return `<svg class="bg" viewBox="0 0 297 210" preserveAspectRatio="none" aria-hidden="true"><defs>
+ <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a3b"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+ <pattern id="st" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v6" stroke="#fff" stroke-opacity=".05" stroke-width="2.2"/></pattern>
+ <pattern id="dt" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".45" fill="#2563eb" fill-opacity=".22"/></pattern></defs>
+ <rect width="297" height="210" fill="#fff"/>
+ <rect width="66" height="210" fill="url(#bd)"/><rect width="66" height="210" fill="url(#st)"/>
+ <rect x="66" width="2.6" height="210" fill="#16a34a"/>
+ <rect x="247" y="0" width="50" height="34" fill="url(#dt)"/>
+ <path d="M297 180v30h-42z" fill="#2563eb" opacity=".9"/><path d="M297 193v17h-24z" fill="#16a34a"/>
+ <path d="M68 0h40L68 22z" fill="#2563eb" opacity=".08"/>
  </svg>`}
 
 function render(c,draft){
@@ -142,8 +145,9 @@ function render(c,draft){
  if(draft)$("#hint").insertAdjacentHTML("afterbegin",`<b style="color:#b45309">This certificate is not saved yet, so its QR code will not verify. Save it in the admin panel before sharing. </b>`);
  $("#stage").innerHTML=`<div class="scaler" id="sc"><div class="cert">
  ${bg()}<img class="wm" src="/assets/logo-mark.svg" alt="">
+ <div class="band"><div class="lm"><img src="/assets/logo-mark.svg" alt=""></div>${seal(sealText)}<div><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><span class="sc">SCAN TO VERIFY<br>THIS CERTIFICATE</span></div></div>
  <div class="body">
-  <div class="hd"><img src="/assets/logo-dark.svg" alt="L R Technology, Sharing Your Vision"><div class="co"><b>L R TECHNOLOGY SERVICES PVT. LTD.</b><span>SHARING YOUR VISION</span></div></div>
+  <div class="hd"><div class="co"><b>L R TECHNOLOGY SERVICES PVT. LTD.</b><span>SHARING YOUR VISION</span></div><div class="no">Certificate No.<b>${esc(c.no)}</b></div></div>
   <div class="ttl">CERTIFICATE</div>
   <div class="sub">${wx?"OF WORK EXPERIENCE":"OF INTERNSHIP"}</div>
   <div class="pre">${wx?"This is to certify that":"This is proudly presented to"}</div>
@@ -151,9 +155,9 @@ function render(c,draft){
   ${wx?`<p class="txt">has worked with <b>${esc(c.org||"L R Technology Services Pvt. Ltd.")}</b>${c.desg?` as <b>${esc(c.desg)}</b>`:""}${c.dept?` in the <b>${esc(c.dept)}</b> department`:""}${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}`:dur?`, for a period of <b>${esc(dur)}</b>`:""}. During this period, we found them sincere, hardworking and dependable, with good conduct and a professional attitude towards their responsibilities. We thank them for their contribution and wish them every success in their future career.</p>`:`<p class="txt">for successfully completing an internship in <span class="hl">${esc(c.domain||"our internship program")}</span>${c.desg?` as <b>${esc(c.desg)}</b>`:""}${c.dept?` in the <b>${esc(c.dept)}</b> department`:""} at <b>${esc(c.org||"L R Technology Services Pvt. Ltd.")}</b>${from&&to?`, from <b>${esc(from)}</b> to <b>${esc(to)}</b>${dur?` (${esc(dur)})`:""}.`:dur?`, for a duration of <b>${esc(dur)}</b>.`:/\.\s*$/.test(c.org||"Ltd.")?"":"."} During the internship, the intern gained practical, project-based experience in ${esc(t.work)}, and showed dedication, professionalism and a strong commitment to learning. We wish them every success in their future endeavours.</p>
 `}
   <div class="ft">
-   <div class="meta"><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><dl><dt>Certificate No.</dt><dd>${esc(c.no)}</dd><dt>Date of issue</dt><dd>${esc(fmtLongDate(c.date))}</dd><span class="sc">Scan the QR code to verify<br>this certificate online</span></dl></div>
-   ${seal(sealText)}
-   <div class="sig"><div class="ln">${sigImg?`<img src="${esc(sigImg)}" alt="Signature">`:""}</div><b>${esc(director||"Authorised Signatory")}</b>${director?esc(sigTitle)+"<br>":""}L R Technology Services Pvt. Ltd.</div>
+   <div class="f"><small>Date of issue</small><b>${esc(fmtLongDate(c.date))}</b></div>
+   <div class="f"><small>${dur?"Duration":"Organization"}</small><b>${esc(dur||c.org||"L R Technology")}</b></div>
+   <div class="sig"><div class="ln">${sigImg?`<img src="${esc(sigImg)}" alt="Signature">`:""}</div><b>${esc(director||"Authorised Signatory")}</b><span>${director?esc(sigTitle)+", ":""}L R Technology Services Pvt. Ltd.</span></div>
   </div>
  </div>
  ${c.status&&c.status!="Valid"?`<div class="void"><span>${esc(String(c.status).toUpperCase())}</span></div>`:""}

@@ -28,7 +28,7 @@ const MENU = [
     ["certs", "award", "Certificates", "Create Internship and Experience certificates, preview them and email them. Anyone can verify them on the website."],
     ["certset", "award", "Certificate signature", "The signature, name and title printed on every certificate."],
   ] },
-  { g: "Website content", d: "What visitors see on the website. Changes go live when you click Save and publish.", items: ["team", "vac", "logos", "products", "clients", "impact"].map(sch) },
+  { g: "Website content", d: "What visitors see on the website. Changes go live when you click Save and publish.", items: ["team", "vac", "logos", "products", "clients", "impact", "offices"].map(sch) },
   { g: "Settings", d: "Connections and company details. Set these up once.", items: [
     ["msgset", "gear", "WhatsApp, SMS & ads", "Connect WhatsApp Business, your SMS provider and Facebook / Instagram lead ads."],
     ["billset", "building", "Billing settings", "Company details, GSTIN, bank and UPI, price list, and the email account used to send documents."],

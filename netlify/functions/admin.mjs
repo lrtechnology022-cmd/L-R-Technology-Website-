@@ -13,7 +13,7 @@ import {
 
 export const config = { path: "/api/admin/*" };
 
-const KEYS = ["team", "vac", "certs", "logos", "products", "clients", "impact"];
+const KEYS = ["team", "vac", "certs", "logos", "products", "clients", "impact", "offices"];
 const SESSION_HOURS = 12;
 const MAX_TRIES = 8;
 const LOCK_MS = 15 * 60 * 1000;

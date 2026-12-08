@@ -2,6 +2,7 @@
    Loaded after index.html, crm.js and send.js; it replaces side() and wraps render(). */
 (function () {
 Object.assign(ICO, {
+  pin: "M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
   home: "M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5",
   money: "M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 9v.01M18 15v.01",
   bell: "M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0",

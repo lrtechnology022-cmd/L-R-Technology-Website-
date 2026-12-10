@@ -1,0 +1,19 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm use 22 || true
+        - node -v
+    build:
+      commands:
+        # Static site: copy only the public files (same set server.mjs serves) into dist/
+        - mkdir -p dist
+        - cp -r admin assets css js dist/
+        - cp *.html robots.txt dist/
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths: []
